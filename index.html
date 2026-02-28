@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КОЛИБРИПОЛИС — БАЗА КЛИЕНТОВ</title>
+<style>
+  :root {
+    --bg: #f0f4f8;
+    --bg-mid: #e4eaf2;
+    --bg-panel: #ffffff;
+    --accent: #2979ff;
+    --accent-dim: #5393ff;
+    --accent-light: rgba(41,121,255,0.12);
+    --green: #00b96b;
+    --green-dim: #00954f;
+    --green-light: rgba(0,185,107,0.12);
+    --red: #e53935;
+    --red-light: rgba(229,57,53,0.1);
+    --teal: #00acc1;
+    --white: #ffffff;
+    --border: rgba(41,121,255,0.18);
+    --border-soft: rgba(0,0,0,0.09);
+    --text: #1a2340;
+    --text-dim: #6b7a99;
+    --text-mid: #3a4a6b;
+    --shadow: 0 2px 16px rgba(41,121,255,0.10);
+    --shadow-hover: 0 6px 28px rgba(41,121,255,0.18);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'Arial', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #1a2a6c 0%, #2979ff 60%, #00b4d8 100%);
+    border-bottom: none;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 24px rgba(41,121,255,0.25);
+    border-radius: 0 0 24px 24px;
+  }
+  .logo-block { display: flex; align-items: center; gap: 16px; }
+  .logo-hex { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; }
+  .logo-hex svg { width: 52px; height: 52px; }
+  .logo-text { display: flex; flex-direction: column; }
+  .logo-title { font-size: 22px; font-weight: 800; letter-spacing: 4px; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .logo-sub { font-size: 10px; letter-spacing: 3px; color: rgba(255,255,255,0.8); text-transform: uppercase; }
+  .header-stats { display: flex; gap: 12px; }
+  .stat-box { text-align: center; border: 1px solid rgba(255,255,255,0.3); padding: 8px 16px; background: rgba(255,255,255,0.15); border-radius: 14px; backdrop-filter: blur(8px); }
+  .stat-num { font-size: 24px; font-weight: 800; color: #fff; line-height: 1; }
+  .stat-num.gold { color: #fff; }
+  .stat-lbl { font-size: 9px; letter-spacing: 2px; color: rgba(255,255,255,0.8); text-transform: uppercase; margin-top: 2px; }
+  .header-time { text-align: right; }
+  .time-val { font-size: 28px; color: #fff; font-weight: 700; letter-spacing: 3px; }
+  .time-date { font-size: 11px; color: rgba(255,255,255,0.8); letter-spacing: 1px; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    background: var(--bg);
+    padding: 16px 32px 0;
+  }
+  .tab {
+    padding: 11px 24px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-radius: 14px 14px 0 0;
+    border: 1px solid transparent;
+    border-bottom: none;
+    transition: all 0.2s;
+    background: transparent;
+  }
+  .tab:hover { color: var(--accent); background: rgba(41,121,255,0.07); }
+  .tab.active { color: var(--accent); background: var(--bg-panel); border-color: var(--border-soft); font-weight: 700; box-shadow: 0 -2px 8px rgba(41,121,255,0.07); }
+  .tab-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 50%;
+    margin-left: 6px;
+    animation: pulse-badge 1.5s infinite;
+  }
+  @keyframes pulse-badge { 0%,100%{box-shadow:0 0 0 0 rgba(41,121,255,0.4)} 50%{box-shadow:0 0 0 6px rgba(41,121,255,0)} }
+
+  /* MAIN */
+  .main { padding: 0 32px 24px; background: var(--bg); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; background: var(--bg-panel); border: 1px solid var(--border-soft); border-top: none; border-radius: 0 14px 14px 14px; padding: 24px; box-shadow: var(--shadow); }
+
+  /* SEARCH PANEL */
+  .search-panel {
+    border: 1px solid var(--border);
+    background: linear-gradient(135deg, #f7f9ff 0%, #eef2ff 100%);
+    border-radius: 18px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    position: relative;
+    box-shadow: 0 2px 12px rgba(41,121,255,0.07);
+  }
+  .search-panel::before {
+    content: 'ПОИСК ПО БАЗЕ ДАННЫХ';
+    position: absolute;
+    top: -10px; left: 28px;
+    background: var(--bg-panel);
+    padding: 0 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .search-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 4px; }
+  .field-label { font-size: 10px; font-weight: 600; letter-spacing: 1px; color: var(--text-dim); text-transform: uppercase; }
+  .field-input {
+    background: #fff;
+    border: 1.5px solid rgba(41,121,255,0.25);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 9px 16px;
+    outline: none;
+    transition: all 0.2s;
+    border-radius: 24px;
+  }
+  .field-input:focus {
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(41,121,255,0.12);
+    color: var(--text);
+  }
+  .field-input::placeholder { color: #bcc5d8; }
+  input[type="date"].field-input { cursor: pointer; }
+  .search-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    font-family: inherit; font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 10px 28px;
+    cursor: pointer; border: none; text-transform: uppercase; transition: all 0.2s;
+    border-radius: 24px;
+  }
+  .btn-search { background: linear-gradient(90deg, var(--accent), var(--accent-dim)); color: #fff; box-shadow: 0 2px 10px rgba(41,121,255,0.25); }
+  .btn-search:hover { background: linear-gradient(90deg, #1a5ce8, var(--accent)); box-shadow: 0 4px 18px rgba(41,121,255,0.4); transform: translateY(-1px); }
+  .btn-reset { background: #fff; color: var(--text-dim); border: 1.5px solid var(--border); }
+  .btn-reset:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .result-count { margin-left: auto; font-size: 12px; color: var(--accent); font-weight: 600; letter-spacing: 1px; }
+
+  .results-header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--bg-mid); }
+  .results-title { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; }
+  .results-line { flex: 1; height: 2px; background: linear-gradient(90deg, var(--accent), transparent); opacity: 0.2; border-radius: 2px; }
+
+  /* CARDS */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+  .card {
+    border: 1.5px solid var(--border-soft);
+    background: #fff;
+    border-radius: 18px;
+    position: relative; transition: all 0.25s; overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .card:hover { border-color: rgba(41,121,255,0.35); box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+  .card-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--green), var(--accent)); border-radius: 18px 18px 0 0; }
+  .card-header { padding: 14px 20px 10px; border-bottom: 1px solid var(--bg-mid); display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .card-num { font-size: 9px; letter-spacing: 1px; color: var(--text-dim); white-space: nowrap; font-weight: 600; }
+  .card-name { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.2; flex: 1; }
+  .card-badge { font-size: 9px; font-weight: 700; letter-spacing: 1px; padding: 4px 10px; background: var(--green-light); border: 1px solid rgba(0,185,107,0.3); color: var(--green); white-space: nowrap; border-radius: 20px; }
+  .card-body { padding: 12px 20px 16px; display: grid; gap: 6px; }
+  .card-row { display: grid; grid-template-columns: 140px 1fr; gap: 8px; align-items: start; font-size: 12px; }
+  .card-key { color: var(--text-dim); letter-spacing: 0.5px; font-size: 10px; font-weight: 600; text-transform: uppercase; padding-top: 1px; }
+  .card-val { color: var(--text-mid); word-break: break-word; }
+  .card-val.highlight { color: var(--green); font-weight: 700; }
+  .phone-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .phone-val { color: var(--text); font-size: 13px; font-weight: 600; }
+  .phone-actions { display: flex; gap: 5px; }
+  .phone-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 26px; font-size: 13px; text-decoration: none;
+    border: 1.5px solid var(--border-soft); background: var(--bg);
+    transition: all 0.2s; cursor: pointer;
+    border-radius: 8px;
+  }
+  .phone-btn.call { border-color: rgba(0,185,107,0.35); background: var(--green-light); }
+  .phone-btn.call:hover { background: rgba(0,185,107,0.22); border-color: var(--green); box-shadow: 0 2px 8px rgba(0,185,107,0.2); }
+  .phone-btn.tg { border-color: rgba(41,182,246,0.35); background: rgba(41,182,246,0.07); }
+  .phone-btn.tg:hover { background: rgba(41,182,246,0.18); border-color: #29b6f6; box-shadow: 0 2px 8px rgba(41,182,246,0.2); }
+  .phone-btn.max { border-color: rgba(41,121,255,0.35); background: rgba(41,121,255,0.07); }
+  .phone-btn.max:hover { background: rgba(41,121,255,0.18); border-color: var(--accent); box-shadow: 0 2px 8px rgba(41,121,255,0.2); }
+  .divider { height: 1px; background: var(--bg-mid); margin: 4px 0; border-radius: 1px; }
+  .card-section-title { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; margin-top: 4px; margin-bottom: 2px; }
+
+  /* BIRTHDAY SECTION */
+  .bday-panel {
+    border: 1.5px solid rgba(41,121,255,0.2);
+    background: linear-gradient(135deg, #f5f8ff 0%, #eef6ff 100%);
+    border-radius: 18px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    position: relative;
+    box-shadow: 0 2px 12px rgba(41,121,255,0.06);
+  }
+  .bday-panel::before {
+    content: '🎂 ДНИ РОЖДЕНИЯ — СЕГОДНЯ И БЛИЖАЙШИЕ 2 ДНЯ';
+    position: absolute;
+    top: -12px; left: 28px;
+    background: var(--bg-panel);
+    padding: 2px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--accent);
+    border-radius: 8px;
+    border: 1px solid rgba(41,121,255,0.2);
+  }
+  .bday-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+  .bday-card {
+    border: 1.5px solid rgba(41,121,255,0.18);
+    background: #fff;
+    border-radius: 16px;
+    position: relative; overflow: hidden; transition: all 0.25s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .bday-card:hover { border-color: rgba(41,121,255,0.45); box-shadow: 0 6px 22px rgba(41,121,255,0.14); transform: translateY(-2px); }
+  .bday-card-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), #7c4dff, var(--teal)); border-radius: 16px 16px 0 0; }
+  .bday-card-header { padding: 12px 18px 8px; border-bottom: 1px solid var(--bg-mid); display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .bday-name { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.2; flex: 1; }
+  .bday-tag {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.5px; padding: 4px 12px;
+    border-radius: 20px;
+  }
+  .bday-tag.today { background: rgba(229,57,53,0.1); border: 1px solid rgba(229,57,53,0.4); color: var(--red); animation: pulse-today 1s infinite; }
+  .bday-tag.soon { background: var(--accent-light); border: 1px solid rgba(41,121,255,0.3); color: var(--accent); }
+  @keyframes pulse-today { 0%,100%{opacity:1} 50%{opacity:0.6} }
+  .bday-card-body { padding: 10px 18px 14px; display: grid; gap: 8px; }
+  .bday-info { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; }
+  .bday-info-item { display: flex; flex-direction: column; gap: 2px; }
+  .bday-info-label { font-size: 9px; font-weight: 600; letter-spacing: 1px; color: var(--text-dim); text-transform: uppercase; }
+  .bday-info-val { color: var(--text-mid); font-weight: 500; }
+  .bday-info-val.gold { color: var(--accent); font-weight: 700; }
+  .bday-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .bday-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: inherit; font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+    padding: 7px 14px; cursor: pointer; border: none; text-decoration: none;
+    text-transform: uppercase; transition: all 0.2s;
+    border-radius: 20px;
+  }
+  .bday-btn.call { background: var(--green-light); border: 1px solid rgba(0,185,107,0.3); color: var(--green-dim); }
+  .bday-btn.call:hover { background: rgba(0,185,107,0.22); box-shadow: 0 3px 10px rgba(0,185,107,0.2); transform: translateY(-1px); }
+  .bday-btn.tg { background: rgba(41,182,246,0.1); border: 1px solid rgba(41,182,246,0.3); color: #0288d1; }
+  .bday-btn.tg:hover { background: rgba(41,182,246,0.2); box-shadow: 0 3px 10px rgba(41,182,246,0.2); transform: translateY(-1px); }
+  .bday-btn.max { background: rgba(41,121,255,0.1); border: 1px solid rgba(41,121,255,0.3); color: var(--accent); }
+  .bday-btn.max:hover { background: rgba(41,121,255,0.2); box-shadow: 0 3px 10px rgba(41,121,255,0.2); transform: translateY(-1px); }
+
+  /* EXPIRY SECTION */
+  .expiry-panel {
+    border: 1.5px solid rgba(229,57,53,0.2);
+    background: linear-gradient(135deg, #fff8f8 0%, #fff0f0 100%);
+    border-radius: 18px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    position: relative;
+    box-shadow: 0 2px 12px rgba(229,57,53,0.06);
+  }
+  .expiry-panel::before {
+    content: '⚠ ИСТЕКАЮЩИЕ ПОЛИСЫ';
+    position: absolute;
+    top: -12px; left: 28px;
+    background: var(--bg-panel);
+    padding: 2px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--red);
+    border-radius: 8px;
+    border: 1px solid rgba(229,57,53,0.2);
+  }
+  .expiry-filter { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 20px; }
+  .expiry-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+  .expiry-card {
+    border: 1.5px solid rgba(229,57,53,0.2);
+    background: #fff;
+    border-radius: 16px;
+    position: relative; overflow: hidden; transition: all 0.25s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .expiry-card:hover { border-color: rgba(229,57,53,0.5); box-shadow: 0 6px 22px rgba(229,57,53,0.12); transform: translateY(-2px); }
+  .expiry-card-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--red), #ff7043, var(--red)); border-radius: 16px 16px 0 0; }
+  .expiry-card-header { padding: 12px 18px 8px; border-bottom: 1px solid var(--bg-mid); display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .expiry-name { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.2; flex: 1; }
+  .expiry-tag {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.5px; padding: 4px 12px;
+    border-radius: 20px;
+  }
+  .expiry-tag.today-exp { background: rgba(229,57,53,0.1); border: 1px solid rgba(229,57,53,0.4); color: var(--red); animation: pulse-today 1s infinite; }
+  .expiry-tag.soon-exp { background: rgba(255,112,67,0.1); border: 1px solid rgba(255,112,67,0.4); color: #e65100; }
+  .expiry-card-body { padding: 10px 18px 14px; display: grid; gap: 8px; }
+  .expiry-info { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; }
+  .expiry-info-item { display: flex; flex-direction: column; gap: 2px; }
+  .expiry-info-label { font-size: 9px; font-weight: 600; letter-spacing: 1px; color: var(--text-dim); text-transform: uppercase; }
+  .expiry-info-val { color: var(--text-mid); font-weight: 500; }
+  .expiry-info-val.red { color: var(--red); font-weight: 700; }
+  .expiry-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .expiry-empty { text-align: center; padding: 32px; color: var(--text-dim); font-size: 13px; font-weight: 500; grid-column: 1/-1; }
+  .expiry-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: inherit; font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+    padding: 7px 14px; cursor: pointer; border: none; text-decoration: none;
+    text-transform: uppercase; transition: all 0.2s;
+    border-radius: 20px;
+  }
+  .expiry-btn.call { background: var(--green-light); border: 1px solid rgba(0,185,107,0.3); color: var(--green-dim); }
+  .expiry-btn.call:hover { background: rgba(0,185,107,0.22); box-shadow: 0 3px 10px rgba(0,185,107,0.2); transform: translateY(-1px); }
+  .expiry-btn.tg { background: rgba(41,182,246,0.1); border: 1px solid rgba(41,182,246,0.3); color: #0288d1; }
+  .expiry-btn.tg:hover { background: rgba(41,182,246,0.2); box-shadow: 0 3px 10px rgba(41,182,246,0.2); transform: translateY(-1px); }
+  .expiry-btn.max { background: rgba(41,121,255,0.1); border: 1px solid rgba(41,121,255,0.3); color: var(--accent); }
+  .expiry-btn.max:hover { background: rgba(41,121,255,0.2); box-shadow: 0 3px 10px rgba(41,121,255,0.2); transform: translateY(-1px); }
+
+  .empty-state { text-align: center; padding: 80px 20px; color: var(--text-dim); }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+  .empty-title { font-size: 16px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; color: var(--text-dim); }
+  .empty-sub { font-size: 12px; letter-spacing: 1px; color: var(--text-dim); }
+
+  .bday-empty { text-align: center; padding: 32px; color: var(--text-dim); font-size: 13px; font-weight: 500; grid-column: 1/-1; }
+
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .pulse { animation: pulse 2s infinite; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb { background: rgba(41,121,255,0.25); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  .status-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #fff; border-top: 1px solid var(--border-soft);
+    padding: 6px 32px; display: flex; align-items: center; gap: 24px;
+    font-size: 10px; font-weight: 600; letter-spacing: 1px; color: var(--text-dim); z-index: 100;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .status-item { display: flex; align-items: center; gap: 6px; }
+  .pb-bar { padding-bottom: 36px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-block">
+    <div class="logo-hex">
+      <svg viewBox="0 0 52 52" fill="none">
+        <polygon points="26,4 48,15 48,37 26,48 4,37 4,15" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" fill="rgba(255,255,255,0.15)"/>
+        <polygon points="26,10 42,18.5 42,33.5 26,42 10,33.5 10,18.5" stroke="rgba(255,255,255,0.5)" stroke-width="1" fill="rgba(255,255,255,0.08)"/>
+        <text x="26" y="31" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff" font-family="Segoe UI, Arial">K</text>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <div class="logo-title">КОЛИБРИПОЛИС</div>
+      <div class="logo-sub">СИСТЕМА УПРАВЛЕНИЯ КЛИЕНТАМИ · ОСАГО</div>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-box">
+      <div class="stat-num" id="total-count">115</div>
+      <div class="stat-lbl">ЗАПИСЕЙ</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="found-count">—</div>
+      <div class="stat-lbl">НАЙДЕНО</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num gold" id="bday-count">…</div>
+      <div class="stat-lbl">ДНИ РОЖДЕНИЯ</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" style="color:#ff6b6b;text-shadow:0 0 15px rgba(255,80,80,0.5)" id="expiry-count">…</div>
+      <div class="stat-lbl">ИСТЕКАЮТ СЕГОДНЯ</div>
+    </div>
+  </div>
+  <div class="header-time">
+    <div class="time-val" id="clock">00:00:00</div>
+    <div class="time-date" id="date-disp">—</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('search')">⬡ ПОИСК КЛИЕНТОВ</div>
+  <div class="tab" id="bday-tab" onclick="switchTab('bday')">🎂 ДНИ РОЖДЕНИЯ <span class="tab-badge" id="bday-badge">…</span></div>
+  <div class="tab" id="expiry-tab" onclick="switchTab('expiry')">⚠ ИСТЕКАЮЩИЕ ПОЛИСЫ <span class="tab-badge" id="expiry-badge" style="background:#ff6b6b">…</span></div>
+</div>
+
+<div class="main pb-bar">
+
+  <!-- TAB: SEARCH -->
+  <div class="tab-content active" id="tab-search">
+    <div class="search-panel">
+      <div class="search-grid">
+        <div class="field-group">
+          <div class="field-label">▶ Страхователь (ФИО / организация)</div>
+          <input class="field-input" id="s_name" placeholder="Рыбаченко..." oninput="doSearch()">
+        </div>
+        <div class="field-group">
+          <div class="field-label">▶ Серия и № полиса</div>
+          <input class="field-input" id="s_policy" placeholder="ТТТ 7071..." oninput="doSearch()">
+        </div>
+        <div class="field-group">
+          <div class="field-label">▶ Контактный телефон</div>
+          <input class="field-input" id="s_phone" placeholder="+7 (913)..." oninput="doSearch()">
+        </div>
+        <div class="field-group">
+          <div class="field-label">▶ VIN автомобиля</div>
+          <input class="field-input" id="s_vin" placeholder="XW7BF4FK..." oninput="doSearch()">
+        </div>
+        <div class="field-group">
+          <div class="field-label">▶ Регистрационный знак</div>
+          <input class="field-input" id="s_reg" placeholder="О868ОО154..." oninput="doSearch()">
+        </div>
+        <div class="field-group">
+          <div class="field-label">▶ Марка / Модель а/м</div>
+          <input class="field-input" id="s_car" placeholder="Toyota Camry..." oninput="doSearch()">
+        </div>
+        <div class="field-group">
+          <div class="field-label">▶ Адрес собственника</div>
+          <input class="field-input" id="s_addr" placeholder="ул. Садовая..." oninput="doSearch()">
+        </div>
+        <div class="field-group">
+          <div class="field-label">▶ Дата начала действия</div>
+          <input class="field-input" type="date" id="s_date_start" oninput="doSearch()">
+        </div>
+        <div class="field-group">
+          <div class="field-label">▶ Дата окончания</div>
+          <input class="field-input" type="date" id="s_date_end" oninput="doSearch()">
+        </div>
+      </div>
+      <div class="search-actions">
+        <button class="btn btn-search" onclick="doSearch()">⬡ ПОИСК</button>
+        <button class="btn btn-reset" onclick="resetSearch()">✕ СБРОС</button>
+        <div class="result-count" id="result-count"></div>
+      </div>
+    </div>
+    <div class="results-header">
+      <div class="results-title">⬡ РЕЗУЛЬТАТЫ ПОИСКА</div>
+      <div class="results-line"></div>
+    </div>
+    <div id="cards-container" class="cards-grid">
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-icon">⬡</div>
+        <div class="empty-title">ВВЕДИТЕ ПАРАМЕТРЫ ПОИСКА</div>
+        <div class="empty-sub">СИСТЕМА ГОТОВА К РАБОТЕ · ВСЕГО ЗАПИСЕЙ: 115</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: BIRTHDAYS -->
+  <div class="tab-content" id="tab-bday">
+    <div class="bday-panel">
+      <div class="bday-cards-grid" id="bday-container">
+        <div class="bday-empty">ЗАГРУЗКА ДАННЫХ...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: EXPIRY -->
+  <div class="tab-content" id="tab-expiry">
+    <div class="expiry-panel">
+      <div class="expiry-filter">
+        <div class="field-group">
+          <div class="field-label">▶ Дата от</div>
+          <input class="field-input" type="date" id="exp_from" oninput="renderExpiryCards()">
+        </div>
+        <div class="field-group">
+          <div class="field-label">▶ Дата до</div>
+          <input class="field-input" type="date" id="exp_to" oninput="renderExpiryCards()">
+        </div>
+        <button class="btn btn-search" onclick="setExpiryToday()" style="margin-bottom:2px">⬡ СЕГОДНЯ</button>
+        <button class="btn btn-reset" onclick="resetExpiryFilter()" style="margin-bottom:2px">✕ СБРОС</button>
+        <div class="result-count" id="expiry-result-count"></div>
+      </div>
+      <div class="expiry-cards-grid" id="expiry-container">
+        <div class="expiry-empty">ЗАГРУЗКА ДАННЫХ...</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="status-bar">
+  <div class="status-item"><div class="status-dot pulse"></div> Система активна</div>
+  <div class="status-item">КолибриПолис v3.0</div>
+  <div class="status-item">База данных ОСАГО</div>
+  <div class="status-item" id="status-search">Готов к поиску</div>
+</div>
+
+<script>
+const DB = [{"№ в группе":"1","Начало действия":"24.12.2025","Окончание действия":"23.12.2026","Серия и № полиса":"ТТТ 7091610149","Первоначальный договор":"Договор ОСАГО ТТТ 7091610149 от 23.12.2025","Страхователь":"Лейман Владимир Карлович","Дата рождения клиента":"30.09.1962","Контактный телефон":"+7 (913) 474-56-30","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Сибирская, д 51","Марка а/м":"Mitsubishi","Модель а/м":"ASX","VIN а/м":"JMBXTGA3WFE718900","Регистрационный знак":"Е904ВМ154","Количество водителей":"2","Минимальный возраст":"33","Минимальный стаж":"15","Оплачено":"6350"},{"№ в группе":"2","Начало действия":"24.12.2025","Окончание действия":"23.12.2026","Серия и № полиса":"ТТТ 7091612502","Первоначальный договор":"Договор ОСАГО ТТТ 7091612502 от 23.12.2025","Страхователь":"Юшкевич Юрий Анатольевич","Дата рождения клиента":"12.06.1971","Контактный телефон":"+7 (968) 225-47-41","Адрес собственника":"632565, Новосибирская обл, Чулымский р-н, поселок Осиновский, ул Молодежная, д 8, кв 1","Марка а/м":"ВАЗ","Модель а/м":"2121 Niva","VIN а/м":"XTA212130Y1502899","Регистрационный знак":"В495АО154","Количество водителей":"1","Минимальный возраст":"54","Минимальный стаж":"26","Оплачено":"6900"},{"№ в группе":"3","Начало действия":"08.01.2026","Окончание действия":"07.01.2027","Серия и № полиса":"ТТТ 7091683077","Первоначальный договор":"Договор ОСАГО ТТТ 7091683077 от 24.12.2025","Страхователь":"Болбас Анатолий Иванович","Дата рождения клиента":"19.01.1961","Контактный телефон":"+7 (962) 837-99-24","Адрес собственника":"632565, Новосибирская обл, Чулымский р-н, поселок Осиновский, ул Заречная, д 18, кв 1","Марка а/м":"ВАЗ","Модель а/м":"2121 Niva","VIN а/м":"XTA212130V1249829","Регистрационный знак":"А972ХУ54","Количество водителей":"1","Минимальный возраст":"65","Минимальный стаж":"13","Оплачено":"4900"},{"№ в группе":"4","Начало действия":"25.12.2025","Окончание действия":"24.12.2026","Серия и № полиса":"ХХХ 0599726091","Первоначальный договор":"Договор ОСАГО ХХХ 0599726091 от 24.12.2025","Страхователь":"Колобухов Олег Геннадьевич","Дата рождения клиента":"15.12.1971","Контактный телефон":"+7 (913) 926-05-90","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Чехова, д 2Б","Марка а/м":"Toyota","Модель а/м":"Highlander","VIN а/м":"JTEES42A402207276","Регистрационный знак":"Р018НА70","Количество водителей":"2","Минимальный возраст":"41","Минимальный стаж":"7","Оплачено":"12550"},{"№ в группе":"5","Начало действия":"25.12.2025","Окончание действия":"24.12.2026","Серия и № полиса":"ТТТ 7091684671","Первоначальный договор":"Договор ОСАГО ТТТ 7091684671 от 24.12.2025","Страхователь":"Чепуштанов Александр Николаевич","Дата рождения клиента":"07.12.1971","Контактный телефон":"+7 (913) 002-98-67","Адрес собственника":"632580, Новосибирская обл, Чулымский р-н, село Серебрянское, ул Советская, д 9, кв 1","Марка а/м":"Hyundai","Модель а/м":"Solaris","VIN а/м":"Z94CT41CABR004540","Регистрационный знак":"А725НР154","Количество водителей":"1","Минимальный возраст":"54","Минимальный стаж":"28","Оплачено":"4950"},{"№ в группе":"6","Начало действия":"25.12.2025","Окончание действия":"24.12.2026","Серия и № полиса":"ТТТ 7091687492","Первоначальный договор":"Договор ОСАГО ТТТ 7091687492 от 24.12.2025","Страхователь":"Пасюк Андрей Николаевич","Дата рождения клиента":"24.09.1976","Контактный телефон":"+7 (913) 785-89-66","Адрес собственника":"632565, Новосибирская обл, Чулымский р-н, поселок Сидоркино, ул Сидоркинская, д 16","Марка а/м":"Toyota","Модель а/м":"Corolla","VIN а/м":"JTDBZ28E100140715","Регистрационный знак":"К292ОВ154","Количество водителей":"1","Минимальный возраст":"49","Минимальный стаж":"12","Оплачено":"6950"},{"№ в группе":"7","Начало действия":"29.12.2025","Окончание действия":"28.12.2026","Серия и № полиса":"ХХХ 0599750912","Первоначальный договор":"Договор ОСАГО ХХХ 0599750912 от 24.12.2025","Страхователь":"Марков Сергей Николаевич","Дата рождения клиента":"25.10.1960","Контактный телефон":"+7 (913) 738-51-24","Адрес собственника":"632590, Новосибирская обл, Чулымский р-н, село Кокошино, ул Станционная, д 24","Марка а/м":"УАЗ","Модель а/м":"39099","VIN а/м":"XTT390990Y0027106","Регистрационный знак":"О423ВВ54","Количество водителей":"1","Минимальный возраст":"65","Минимальный стаж":"44","Оплачено":"4350"},{"№ в группе":"8","Начало действия":"19.02.2026","Окончание действия":"18.02.2027","Серия и № полиса":"ХХХ 0599753152","Первоначальный договор":"Договор ОСАГО ХХХ 0599753152 от 24.12.2025","Страхователь":"Марков Сергей Николаевич","Дата рождения клиента":"25.10.1960","Контактный телефон":"+7 (913) 738-51-24","Адрес собственника":"632590, Новосибирская обл, Чулымский р-н, село Кокошино, ул Станционная, д 24","Марка а/м":"Kia","Модель а/м":"Ceed","VIN а/м":"XWEH5816BL0006761","Регистрационный знак":"М245ТЕ154","Количество водителей":"1","Минимальный возраст":"66","Минимальный стаж":"45","Оплачено":"4950"},{"№ в группе":"9","Начало действия":"30.12.2025","Окончание действия":"29.12.2026","Серия и № полиса":"ХХХ 0599788785","Первоначальный договор":"Договор ОСАГО ХХХ 0599788785 от 24.12.2025","Страхователь":"Голубовский Александр Михайлович","Дата рождения клиента":"11.06.1974","Контактный телефон":"+7 (913) 472-54-59","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Мельничная, д 88","Марка а/м":"ВАЗ","Модель а/м":"2106","VIN а/м":"XTA210650W4026577","Регистрационный знак":"М296ХМ54","Количество водителей":"1","Минимальный возраст":"51","Минимальный стаж":"26","Оплачено":"4300"},{"№ в группе":"10","Начало действия":"25.12.2025","Окончание действия":"24.12.2026","Серия и № полиса":"ХХХ 0599816584","Первоначальный договор":"Договор ОСАГО ХХХ 0599816584 от 24.12.2025","Страхователь":"Алексеев Виталий Анатольевич","Дата рождения клиента":"21.06.1985","Контактный телефон":"+7 (952) 939-27-06","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Трудовая, д 19","Марка а/м":"Mitsubishi","Модель а/м":"LANCER","VIN а/м":"","Регистрационный знак":"Р316ВХ154","Количество водителей":"2","Минимальный возраст":"40","Минимальный стаж":"18","Оплачено":"8500"},{"№ в группе":"11","Начало действия":"30.12.2025","Окончание действия":"29.12.2026","Серия и № полиса":"ТТТ 7091720467","Первоначальный договор":"Договор ОСАГО ТТТ 7091720467 от 24.12.2025","Страхователь":"Дасаева Вера Николаевна","Дата рождения клиента":"15.07.1962","Контактный телефон":"+7 (993) 003-23-21","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Советская, д 77","Марка а/м":"Chevrolet","Модель а/м":"Aveo","VIN а/м":"KL1SA487J6B527557","Регистрационный знак":"С563КР199","Количество водителей":"2","Минимальный возраст":"41","Минимальный стаж":"20","Оплачено":"6000"},{"№ в группе":"12","Начало действия":"28.12.2025","Окончание действия":"27.12.2026","Серия и № полиса":"ТТТ 7091756729","Первоначальный договор":"Договор ОСАГО ТТТ 7091756729 от 25.12.2025","Страхователь":"Баранов Александр Геннадьевич","Дата рождения клиента":"07.11.1963","Контактный телефон":"+7 (913) 918-43-20","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Октябрьская, д 39","Марка а/м":"Mazda","Модель а/м":"Demio","VIN а/м":"","Регистрационный знак":"М106ЕУ154","Количество водителей":"1","Минимальный возраст":"62","Минимальный стаж":"43","Оплачено":"5200"},{"№ в группе":"13","Начало действия":"29.12.2025","Окончание действия":"28.12.2026","Серия и № полиса":"ХХХ 0600760401","Первоначальный договор":"Договор ОСАГО ХХХ 0600760401 от 26.12.2025","Страхователь":"Середа Михаил Михайлович","Дата рождения клиента":"21.01.1976","Контактный телефон":"+7 (913) 746-09-05","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, пер Урицкого, д 9","Марка а/м":"Subaru","Модель а/м":"Outback","VIN а/м":"","Регистрационный знак":"У490УУ154","Количество водителей":"1","Минимальный возраст":"49","Минимальный стаж":"23","Оплачено":"6350"},{"№ в группе":"14","Начало действия":"28.12.2025","Окончание действия":"27.12.2026","Серия и № полиса":"ХХХ 0600935282","Первоначальный договор":"Договор ОСАГО ХХХ 0600935282 от 27.12.2025","Страхователь":"Марков Сергей Геннадьевич","Дата рождения клиента":"28.12.1966","Контактный телефон":"+7 (913) 785-69-55","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Льва Толстого, д 24, кв 1","Марка а/м":"Nissan","Модель а/м":"Expert","VIN а/м":"","Регистрационный знак":"Е708ТТ154","Количество водителей":"2","Минимальный возраст":"30","Минимальный стаж":"12","Оплачено":"7250"},{"№ в группе":"15","Начало действия":"30.12.2025","Окончание действия":"29.12.2026","Серия и № полиса":"ХХХ 0601588679","Первоначальный договор":"Договор ОСАГО ХХХ 0601588679 от 29.12.2025","Страхователь":"Прикокий Елена Викторовна","Дата рождения клиента":"07.01.1972","Контактный телефон":"+7 (903) 999-53-20","Адрес собственника":"632581, Новосибирская обл, Чулымский р-н, село Ужаниха, ул Гагарина, д 17, кв 2","Марка а/м":"Toyota","Модель а/м":"Ipsum","VIN а/м":"","Регистрационный знак":"С053КТ154","Количество водителей":"1","Минимальный возраст":"57","Минимальный стаж":"5","Оплачено":"9160"},{"№ в группе":"16","Начало действия":"23.02.2026","Окончание действия":"22.02.2027","Серия и № полиса":"ХХХ 0601608344","Первоначальный договор":"Договор ОСАГО ХХХ 0601608344 от 29.12.2025","Страхователь":"Редкачёв Алексей Николаевич","Дата рождения клиента":"17.11.1979","Контактный телефон":"+7 (983) 307-87-61","Адрес собственника":"632586, Новосибирская обл, Чулымский р-н, поселок Воздвиженский, ул Советская, д 13","Марка а/м":"Toyota","Модель а/м":"Caldina","VIN а/м":"","Регистрационный знак":"М866ЕТ154","Количество водителей":"1","Минимальный возраст":"47","Минимальный стаж":"29","Оплачено":"7500"},{"№ в группе":"17","Начало действия":"30.12.2025","Окончание действия":"29.12.2026","Серия и № полиса":"ХХХ 0601656263","Первоначальный договор":"Договор ОСАГО ХХХ 0601656263 от 29.12.2025","Страхователь":"Захаров Евгений Владимирович","Дата рождения клиента":"16.05.1983","Контактный телефон":"+7 (960) 792-56-30","Адрес собственника":"632561, Новосибирская обл, Чулымский р-н, село Новоиткульское, ул Набережная, д 5, кв 2","Марка а/м":"ВАЗ","Модель а/м":"1111","VIN а/м":"XTA111100R0016686","Регистрационный знак":"","Количество водителей":"1","Минимальный возраст":"42","Минимальный стаж":"24","Оплачено":"2800"},{"№ в группе":"18","Начало действия":"31.12.2025","Окончание действия":"30.12.2026","Серия и № полиса":"ХХХ 0601708855","Первоначальный договор":"Договор ОСАГО ХХХ 0601708855 от 29.12.2025","Страхователь":"Альберг Александр Александрович","Дата рождения клиента":"05.02.1989","Контактный телефон":"+7 (913) 944-33-05","Адрес собственника":"632580, Новосибирская обл, Чулымский р-н, село Серебрянское, Центральный пер, д 1, кв 2","Марка а/м":"Chery","Модель а/м":"Tiggo 7 Pro Max","VIN а/м":"LVVDD21B4PD817398","Регистрационный знак":"Е555ВТ54","Количество водителей":"4","Минимальный возраст":"36","Минимальный стаж":"13","Оплачено":"6100"},{"№ в группе":"19","Начало действия":"01.01.2026","Окончание действия":"31.12.2026","Серия и № полиса":"ХХХ 0602258791","Первоначальный договор":"Договор ОСАГО ХХХ 0602258791 от 31.12.2025","Страхователь":"Саржан Евгений Николаевич","Дата рождения клиента":"02.01.1965","Контактный телефон":"+7 (906) 195-09-02","Адрес собственника":"632583, Новосибирская обл, Чулымский р-н, село Золотая Грива, ул Заречная, д 9, кв 1","Марка а/м":"Suzuki","Модель а/м":"SWIFT","VIN а/м":"","Регистрационный знак":"Т960ЕР154","Количество водителей":"1","Минимальный возраст":"61","Минимальный стаж":"38","Оплачено":"5800"},{"№ в группе":"20","Начало действия":"12.01.2026","Окончание действия":"11.01.2027","Серия и № полиса":"ТТТ 7092141253","Первоначальный договор":"Договор ОСАГО ТТТ 7092141253 от 05.01.2026","Страхователь":"Шамрай Дмитрий Владимирович","Дата рождения клиента":"23.11.1990","Контактный телефон":"+7 (953) 883-06-74","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Кожемякина, д 52, кв 13","Марка а/м":"Toyota","Модель а/м":"Corolla","VIN а/м":"","Регистрационный знак":"В183АН154","Количество водителей":"1","Минимальный возраст":"36","Минимальный стаж":"18","Оплачено":"6000"},{"№ в группе":"21","Начало действия":"11.01.2026","Окончание действия":"10.01.2027","Серия и № полиса":"ТТТ 7092167226","Первоначальный договор":"Договор ОСАГО ТТТ 7092167226 от 06.01.2026","Страхователь":"Тимергазин Вадим Ахматович","Дата рождения клиента":"05.02.1972","Контактный телефон":"+7 (923) 119-33-63","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Комсомольская, д 32","Марка а/м":"УАЗ","Модель а/м":"Patriot/3163","VIN а/м":"XTT31630070010714","Регистрационный знак":"А809ВО154","Количество водителей":"1","Минимальный возраст":"54","Минимальный стаж":"27","Оплачено":"5100"},{"№ в группе":"22","Начало действия":"11.01.2026","Окончание действия":"10.01.2027","Серия и № полиса":"ТТТ 7092178087","Первоначальный договор":"Договор ОСАГО ТТТ 7092178087 от 06.01.2026","Страхователь":"Штабной Олег Анатольевич","Дата рождения клиента":"07.01.1971","Контактный телефон":"+7 (913) 908-37-52","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Садовая, д 34","Марка а/м":"ГАЗ","Модель а/м":"3302","VIN а/м":"X9633020062119645","Регистрационный знак":"А849ВО154","Количество водителей":"1","Минимальный возраст":"55","Минимальный стаж":"29","Оплачено":"5000"},{"№ в группе":"23","Начало действия":"12.01.2026","Окончание действия":"11.01.2027","Серия и № полиса":"ТТТ 7092197783","Первоначальный договор":"Договор ОСАГО ТТТ 7092197783 от 08.01.2026","Страхователь":"Капищенко Анатолий Александрович","Дата рождения клиента":"15.06.1957","Контактный телефон":"+7 (913) 702-11-93","Адрес собственника":"632575, Новосибирская обл, Чулымский р-н, село Кабинетное, ул Лесная, д 28, кв 1","Марка а/м":"Toyota","Модель а/м":"Corolla","VIN а/м":"NMTBZ2BE00R167352","Регистрационный знак":"К177КА154","Количество водителей":"1","Минимальный возраст":"69","Минимальный стаж":"44","Оплачено":"4500"},{"№ в группе":"24","Начало действия":"16.01.2026","Окончание действия":"15.01.2027","Серия и № полиса":"ТТТ 7092199388","Первоначальный договор":"Договор ОСАГО ТТТ 7092199388 от 08.01.2026","Страхователь":"Макушенко Сергей Николаевич","Дата рождения клиента":"08.06.1975","Контактный телефон":"+7 (913) 009-40-78","Адрес собственника":"632590, Новосибирская обл, Чулымский р-н, село Кокошино, ул Кооперативная, д 26","Марка а/м":"Mitsubishi","Модель а/м":"LANCER","VIN а/м":"JMBSRCS3A7U004012","Регистрационный знак":"М904СА154","Количество водителей":"1","Минимальный возраст":"51","Минимальный стаж":"27","Оплачено":"4300"},{"№ в группе":"25","Начало действия":"10.01.2026","Окончание действия":"09.01.2027","Серия и № полиса":"ТТТ 7092221817","Первоначальный договор":"Договор ОСАГО ТТТ 7092221817 от 09.01.2026","Страхователь":"Голодюк Александр Иванович","Дата рождения клиента":"28.11.1963","Контактный телефон":"+7 (953) 865-71-44","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул П.Полянского, д 30","Марка а/м":"ВАЗ","Модель а/м":"2121 Niva","VIN а/м":"XTA212140B2007661","Регистрационный знак":"Е946СН154","Количество водителей":"1","Минимальный возраст":"63","Минимальный стаж":"40","Оплачено":"3900"},{"№ в группе":"26","Начало действия":"14.01.2026","Окончание действия":"13.01.2027","Серия и № полиса":"ТТТ 7092233180","Первоначальный договор":"Договор ОСАГО ТТТ 7092233180 от 09.01.2026","Страхователь":"Свирин Сергей Георгиевич","Дата рождения клиента":"03.05.1960","Контактный телефон":"+7 (913) 019-95-25","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Рабочая, д 76В, кв 2","Марка а/м":"Toyota","Модель а/м":"FunСargo","VIN а/м":"","Регистрационный знак":"С891МВ154","Количество водителей":"2","Минимальный возраст":"40","Минимальный стаж":"21","Оплачено":"4600"},{"№ в группе":"27","Начало действия":"13.01.2026","Окончание действия":"12.01.2027","Серия и № полиса":"ТТТ 7092251261","Первоначальный договор":"Договор ОСАГО ТТТ 7092251261 от 10.01.2026","Страхователь":"Соловей Сергей Иванович","Дата рождения клиента":"02.08.1960","Контактный телефон":"+7 (913) 392-50-44","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Мира, д 3, кв 2","Марка а/м":"Renault","Модель а/м":"Duster","VIN а/м":"X7LHSRGAN61032337","Регистрационный знак":"Н056НВ154","Количество водителей":"2","Минимальный возраст":"44","Минимальный стаж":"26","Оплачено":"4800"},{"№ в группе":"28","Начало действия":"15.01.2026","Окончание действия":"14.01.2027","Серия и № полиса":"ТТТ 7092251429","Первоначальный договор":"Договор ОСАГО ТТТ 7092251429 от 10.01.2026","Страхователь":"Левченко Сергей Викторович","Дата рождения клиента":"11.08.1967","Контактный телефон":"+7 (913) 755-19-92","Адрес собственника":"632581, Новосибирская обл, Чулымский р-н, село Ужаниха, ул Малоужанихинская, д 43, кв 2","Марка а/м":"Renault","Модель а/м":"Sandero","VIN а/м":"X7LBSRB2HCH513360","Регистрационный знак":"О665АХ154","Количество водителей":"1","Минимальный возраст":"59","Минимальный стаж":"22","Оплачено":"4300"},{"№ в группе":"29","Начало действия":"11.01.2026","Окончание действия":"10.01.2027","Серия и № полиса":"ТТТ 7092252159","Первоначальный договор":"Договор ОСАГО ТТТ 7092252159 от 10.01.2026","Страхователь":"Тимофеев Максим Александрович","Дата рождения клиента":"16.12.1990","Контактный телефон":"+7 (913) 398-01-60","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Ударная, д 19","Марка а/м":"Toyota","Модель а/м":"Gaia","VIN а/м":"","Регистрационный знак":"Т152ХВ154","Количество водителей":"2","Минимальный возраст":"35","Минимальный стаж":"5","Оплачено":"11666.35"},{"№ в группе":"30","Начало действия":"27.01.2026","Окончание действия":"26.01.2027","Серия и № полиса":"ТТТ 7092371676","Первоначальный договор":"Договор ОСАГО ТТТ 7092371676 от 13.01.2026","Страхователь":"Хмелев Анатолий Анатольевич","Дата рождения клиента":"02.06.1960","Контактный телефон":"+7 (913) 737-08-25","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Сибирская, д 18","Марка а/м":"УАЗ","Модель а/м":"31512","VIN а/м":"XTT315120V0017087","Регистрационный знак":"О098СТ54","Количество водителей":"1","Минимальный возраст":"66","Минимальный стаж":"48","Оплачено":"4150"},{"№ в группе":"31","Начало действия":"14.01.2026","Окончание действия":"13.01.2027","Серия и № полиса":"ТТТ 7092376260","Первоначальный договор":"Договор ОСАГО ТТТ 7092376260 от 13.01.2026","Страхователь":"Сухомлинова Елизавета Фёдоровна","Дата рождения клиента":"25.05.1991","Контактный телефон":"+7 (913) 754-34-37","Адрес собственника":"632575, Новосибирская обл, Чулымский р-н, село Кабинетное, ул Новая, д 9, кв 2","Марка а/м":"Citroen","Модель а/м":"C4","VIN а/м":"VF7LCNFUF74283164","Регистрационный знак":"М414ЕТ154","Количество водителей":"2","Минимальный возраст":"35","Минимальный стаж":"2","Оплачено":"19395.3"},{"№ в группе":"32","Начало действия":"29.01.2026","Окончание действия":"28.01.2027","Серия и № полиса":"ТТТ 7092377185","Первоначальный договор":"Договор ОСАГО ТТТ 7092377185 от 13.01.2026","Страхователь":"Екимов Сергей Юрьевич","Дата рождения клиента":"22.03.1970","Контактный телефон":"+7 (913) 464-33-76","Адрес собственника":"632561, Новосибирская обл, Чулымский р-н, село Иткуль, ул Комсомольская, д 124, кв 2","Марка а/м":"Hyundai","Модель а/м":"ix35","VIN а/м":"TMAJT81EBFJ708519","Регистрационный знак":"С318ТР154","Количество водителей":"1","Минимальный возраст":"56","Минимальный стаж":"32","Оплачено":"5350"},{"№ в группе":"33","Начало действия":"24.01.2026","Окончание действия":"23.01.2027","Серия и № полиса":"ТТТ 7092389049","Первоначальный договор":"Договор ОСАГО ТТТ 7092389049 от 13.01.2026","Страхователь":"Тевлюков Александр Александрович","Дата рождения клиента":"17.10.1986","Контактный телефон":"+7 (953) 883-13-40","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Октябрьская, д 49","Марка а/м":"Toyota","Модель а/м":"Corolla","VIN а/м":"","Регистрационный знак":"С168НА154","Количество водителей":"1","Минимальный возраст":"40","Минимальный стаж":"22","Оплачено":"5300"},{"№ в группе":"34","Начало действия":"15.01.2026","Окончание действия":"14.01.2027","Серия и № полиса":"ТТТ 7092390863","Первоначальный договор":"Договор ОСАГО ТТТ 7092390863 от 13.01.2026","Страхователь":"Дуданец Дмитрий Николаевич","Дата рождения клиента":"21.02.1980","Контактный телефон":"+7 (913) 763-69-55","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Рабочая, д 18","Марка а/м":"УАЗ","Модель а/м":"3909","VIN а/м":"XTT390945B0422312","Регистрационный знак":"А781РО154","Количество водителей":"1","Минимальный возраст":"46","Минимальный стаж":"14","Оплачено":"5200"},{"№ в группе":"35","Начало действия":"17.01.2026","Окончание действия":"16.01.2027","Серия и № полиса":"ТТТ 7092594647","Первоначальный договор":"Договор ОСАГО ТТТ 7092594647 от 16.01.2026","Страхователь":"Красников Евгений Михайлович","Дата рождения клиента":"14.06.1982","Контактный телефон":"+7 (913) 733-45-45","Адрес собственника":"632561, Новосибирская обл, Чулымский р-н, село Иткуль, ул Комсомольская, д 111","Марка а/м":"Great Wall","Модель а/м":"Safe","VIN а/м":"LGWFF2G525A086622","Регистрационный знак":"М378АМ154","Количество водителей":"3","Минимальный возраст":"36","Минимальный стаж":"15","Оплачено":"7600"},{"№ в группе":"36","Начало действия":"25.01.2026","Окончание действия":"24.01.2027","Серия и № полиса":"ТТТ 7092642305","Первоначальный договор":"Договор ОСАГО ТТТ 7092642305 от 17.01.2026","Страхователь":"Саенко Надежда Григорьевна","Дата рождения клиента":"10.08.1957","Контактный телефон":"+7 (913) 738-16-84","Адрес собственника":"632570, Новосибирская обл, Чулымский р-н, поселок Васильевский, ул Лесная, д 21, кв 1","Марка а/м":"УАЗ","Модель а/м":"31514","VIN а/м":"XTT31514010011140","Регистрационный знак":"Е030РР54","Количество водителей":"1","Минимальный возраст":"73","Минимальный стаж":"26","Оплачено":"4200"},{"№ в группе":"37","Начало действия":"18.01.2026","Окончание действия":"17.01.2027","Серия и № полиса":"ТТТ 7092648610","Первоначальный договор":"Договор ОСАГО ТТТ 7092648610 от 17.01.2026","Страхователь":"Кооп Максим Яковлевич","Дата рождения клиента":"21.11.1979","Контактный телефон":"+7 (913) 383-84-34","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Лермонтова, д 13","Марка а/м":"Toyota","Модель а/м":"Corolla","VIN а/м":"NMTBZ22E70R076409","Регистрационный знак":"Р159ЕК154","Количество водителей":"3","Минимальный возраст":"43","Минимальный стаж":"12","Оплачено":"5850"},{"№ в группе":"38","Начало действия":"27.01.2026","Окончание действия":"26.01.2027","Серия и № полиса":"ТТТ 7092649447","Первоначальный договор":"Договор ОСАГО ТТТ 7092649447 от 17.01.2026","Страхователь":"Агапов Владимир Филиппович","Дата рождения клиента":"02.01.1951","Контактный телефон":"+7 (913) 713-26-24","Адрес собственника":"632583, Новосибирская обл, Чулымский р-н, село Золотая Грива, ул Молодежная, д 5","Марка а/м":"Toyota","Модель а/м":"Kluger","VIN а/м":"","Регистрационный знак":"С587ТО154","Количество водителей":"2","Минимальный возраст":"51","Минимальный стаж":"25","Оплачено":"6050"},{"№ в группе":"39","Начало действия":"21.01.2026","Окончание действия":"20.01.2027","Серия и № полиса":"ТТТ 7092745691","Первоначальный договор":"Договор ОСАГО ТТТ 7092745691 от 20.01.2026","Страхователь":"Тауташев Отелбай Сейсембаевич","Дата рождения клиента":"11.02.1965","Контактный телефон":"+7 (923) 119-99-26","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул 50 лет Победы, д 34","Марка а/м":"Suzuki","Модель а/м":"VITARA","VIN а/м":"2S3TD52V436106617","Регистрационный знак":"С390АМ154","Количество водителей":"2","Минимальный возраст":"36","Минимальный стаж":"15","Оплачено":"6000"},{"№ в группе":"40","Начало действия":"26.01.2026","Окончание действия":"25.01.2027","Серия и № полиса":"ТТТ 7092747070","Первоначальный договор":"Договор ОСАГО ТТТ 7092747070 от 20.01.2026","Страхователь":"Егоров Юрий Игнатьевич","Дата рождения клиента":"24.11.1952","Контактный телефон":"+7 (913) 981-19-09","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Заречная, д 56","Марка а/м":"УАЗ","Модель а/м":"3303","VIN а/м":"","Регистрационный знак":"В898МК54","Количество водителей":"1","Минимальный возраст":"74","Минимальный стаж":"44","Оплачено":"4200"},{"№ в группе":"41","Начало действия":"30.01.2026","Окончание действия":"29.01.2027","Серия и № полиса":"ТТТ 7092758483","Первоначальный договор":"Договор ОСАГО ТТТ 7092758483 от 20.01.2026","Страхователь":"Хоткевич Сергей Николаевич","Дата рождения клиента":"17.08.1973","Контактный телефон":"+7 (951) 383-89-13","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Новосибирская, д 90","Марка а/м":"Toyota","Модель а/м":"Echo","VIN а/м":"JTDBT123110147054","Регистрационный знак":"Н784СР154","Количество водителей":"1","Минимальный возраст":"53","Минимальный стаж":"35","Оплачено":"5660"},{"№ в группе":"42","Начало действия":"21.01.2026","Окончание действия":"20.01.2027","Серия и № полиса":"ТТТ 7092759835","Первоначальный договор":"Договор ОСАГО ТТТ 7092759835 от 20.01.2026","Страхователь":"Швейгерт Александр Викторович","Дата рождения клиента":"11.05.1979","Контактный телефон":"+7 (913) 749-71-88","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Аптечная, д 45","Марка а/м":"ВАЗ","Модель а/м":"Vesta","VIN а/м":"XTAGFK330MY559371","Регистрационный знак":"С054НВ154","Количество водителей":"1","Минимальный возраст":"47","Минимальный стаж":"29","Оплачено":"5600"},{"№ в группе":"43","Начало действия":"05.02.2026","Окончание действия":"04.02.2027","Серия и № полиса":"ТТТ 7092810156","Первоначальный договор":"Договор ОСАГО ТТТ 7092810156 от 21.01.2026","Страхователь":"Петюлин Владимир Александрович","Дата рождения клиента":"03.07.1987","Контактный телефон":"+7 (913) 734-76-21","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Чкалова, д 47","Марка а/м":"Toyota","Модель а/м":"Corolla","VIN а/м":"","Регистрационный знак":"К963ТВ154","Количество водителей":"2","Минимальный возраст":"34","Минимальный стаж":"16","Оплачено":"4800"},{"№ в группе":"44","Начало действия":"25.01.2026","Окончание действия":"24.01.2027","Серия и № полиса":"ТТТ 7092824577","Первоначальный договор":"Договор ОСАГО ТТТ 7092824577 от 21.01.2026","Страхователь":"Кондратьев Александр Петрович","Дата рождения клиента":"29.02.1956","Контактный телефон":"+7 (983) 135-49-79","Адрес собственника":"632552, Новосибирская обл, Чулымский р-н, г Чулым, ул Полевая, д 7, кв 2","Марка а/м":"ВАЗ/Lada","Модель а/м":"GFK 110/LADA VESTA","VIN а/м":"XTAGFK110JY145093","Регистрационный знак":"Е744ТТ154","Количество водителей":"1","Минимальный возраст":"70","Минимальный стаж":"39","Оплачено":"4500"},{"№ в группе":"45","Начало действия":"28.01.2026","Окончание действия":"27.01.2027","Серия и № полиса":"ТТТ 7092844105","Первоначальный договор":"Договор ОСАГО ТТТ 7092844105 от 21.01.2026","Страхователь":"Коржова Наталья Михайловна","Дата рождения клиента":"16.08.1972","Контактный телефон":"+7 (983) 321-50-22","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Крупской, д 18А","Марка а/м":"Mazda","Модель а/м":"3","VIN а/м":"JMZBK12Z581667866","Регистрационный знак":"Н069СХ154","Количество водителей":"2","Минимальный возраст":"33","Минимальный стаж":"12","Оплачено":"10200"},{"№ в группе":"46","Начало действия":"23.01.2026","Окончание действия":"22.01.2027","Серия и № полиса":"ТТТ 7092884347","Первоначальный договор":"Договор ОСАГО ТТТ 7092884347 от 22.01.2026","Страхователь":"Пономарева Василина Константиновна","Дата рождения клиента":"15.05.2007","Контактный телефон":"+7 (913) 891-62-26","Адрес собственника":"632570, Новосибирская обл, Чулымский р-н, село Куликовское, ул Центральная, д 1","Марка а/м":"Nissan","Модель а/м":"LIBERTY","VIN а/м":"","Регистрационный знак":"О437УС70","Количество водителей":"1","Минимальный возраст":"55","Минимальный стаж":"32","Оплачено":"9598.05"},{"№ в группе":"47","Начало действия":"31.01.2026","Окончание действия":"30.01.2027","Серия и № полиса":"ТТТ 7092924982","Первоначальный договор":"Договор ОСАГО ТТТ 7092924982 от 23.01.2026","Страхователь":"Кочубеев Юрий Иванович","Дата рождения клиента":"27.03.1964","Контактный телефон":"+7 (913) 473-47-35","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Матросова, д 39","Марка а/м":"УАЗ","Модель а/м":"39629","VIN а/м":"XTT39629050442657","Регистрационный знак":"М374АМ154","Количество водителей":"2","Минимальный возраст":"39","Минимальный стаж":"21","Оплачено":"4100"},{"№ в группе":"48","Начало действия":"25.01.2026","Окончание действия":"24.01.2027","Серия и № полиса":"ТТТ 7092925156","Первоначальный договор":"Договор ОСАГО ТТТ 7092925156 от 23.01.2026","Страхователь":"Колесников Сергей Александрович","Дата рождения клиента":"26.09.1960","Контактный телефон":"+7 (983) 051-72-78","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Советская, д 35","Марка а/м":"ВАЗ/Lada","Модель а/м":"2121/Нива","VIN а/м":"XTA21214091939070","Регистрационный знак":"Н076РВ154","Количество водителей":"1","Минимальный возраст":"66","Минимальный стаж":"20","Оплачено":"4700"},{"№ в группе":"49","Начало действия":"28.01.2026","Окончание действия":"27.01.2027","Серия и № полиса":"ТТТ 7092925435","Первоначальный договор":"Договор ОСАГО ТТТ 7092925435 от 23.01.2026","Страхователь":"Волков Виктор Александрович","Дата рождения клиента":"16.03.1963","Контактный телефон":"+7 (913) 717-00-14","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Механизаторов, д 1, кв 2","Марка а/м":"Toyota","Модель а/м":"Nadia","VIN а/м":"","Регистрационный знак":"В587ХК154","Количество водителей":"1","Минимальный возраст":"63","Минимальный стаж":"45","Оплачено":"5150"},{"№ в группе":"50","Начало действия":"29.01.2026","Окончание действия":"28.01.2027","Серия и № полиса":"ТТТ 7092977607","Первоначальный договор":"Договор ОСАГО ТТТ 7092977607 от 24.01.2026","Страхователь":"Евстефеев Сергей Владимирович","Дата рождения клиента":"24.07.1965","Контактный телефон":"+7 (913) 785-12-55","Адрес собственника":"632552, Новосибирская обл, Чулымский р-н, г Чулым, ул Островского, д 1, кв 8","Марка а/м":"UAZ","Модель а/м":"Patriot","VIN а/м":"XTT316300K1004909","Регистрационный знак":"Н024РВ154","Количество водителей":"1","Минимальный возраст":"61","Минимальный стаж":"27","Оплачено":"5200"},{"№ в группе":"51","Начало действия":"29.01.2026","Окончание действия":"28.01.2027","Серия и № полиса":"ТТТ 7093072825","Первоначальный договор":"Договор ОСАГО ТТТ 7093072825 от 27.01.2026","Страхователь":"Палкин Владимир Александрович","Дата рождения клиента":"18.08.1959","Контактный телефон":"+7 (913) 207-22-63","Адрес собственника":"632575, Новосибирская обл, Чулымский р-н, село Кабинетное, ул Строительная, д 2","Марка а/м":"ВАЗ","Модель а/м":"2121 Niva","VIN а/м":"XTA21213011576248","Регистрационный знак":"Х436АХ54","Количество водителей":"1","Минимальный возраст":"67","Минимальный стаж":"36","Оплачено":"4200"},{"№ в группе":"52","Начало действия":"29.01.2026","Окончание действия":"28.01.2027","Серия и № полиса":"ТТТ 7093073321","Первоначальный договор":"Договор ОСАГО ТТТ 7093073321 от 27.01.2026","Страхователь":"Лушков Александр Иванович","Дата рождения клиента":"09.06.1959","Контактный телефон":"+7 (905) 955-00-16","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Заречная, д 16","Марка а/м":"УАЗ","Модель а/м":"31512","VIN а/м":"XTT315120T0017050","Регистрационный знак":"Н059НВ154","Количество водителей":"1","Минимальный возраст":"67","Минимальный стаж":"40","Оплачено":"4200"},{"№ в группе":"53","Начало действия":"07.02.2026","Окончание действия":"06.02.2027","Серия и № полиса":"ТТТ 7093134638","Первоначальный договор":"Договор ОСАГО ТТТ 7093134638 от 28.01.2026","Страхователь":"Дубовский Михаил Алексеевич","Дата рождения клиента":"03.01.1961","Контактный телефон":"+7 (952) 908-67-95","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, пер Кирова, д 31, кв 2","Марка а/м":"УАЗ","Модель а/м":"31514","VIN а/м":"XTT315140Y0028538","Регистрационный знак":"Т257ОХ54","Количество водителей":"1","Минимальный возраст":"65","Минимальный стаж":"31","Оплачено":"4200"},{"№ в группе":"54","Начало действия":"03.02.2026","Окончание действия":"02.02.2027","Серия и № полиса":"ТТТ 7093135568","Первоначальный договор":"Договор ОСАГО ТТТ 7093135568 от 28.01.2026","Страхователь":"Еремеев Павел Валерьевич","Дата рождения клиента":"01.11.1985","Контактный телефон":"+7 (923) 112-82-68","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Трудовая, д 25","Марка а/м":"Toyota","Модель а/м":"Ipsum","VIN а/м":"","Регистрационный знак":"Е105УК154","Количество водителей":"4","Минимальный возраст":"31","Минимальный стаж":"12","Оплачено":"7400"},{"№ в группе":"55","Начало действия":"02.02.2026","Окончание действия":"01.02.2027","Серия и № полиса":"ТТТ 7093162991","Первоначальный договор":"Договор ОСАГО ТТТ 7093162991 от 28.01.2026","Страхователь":"Захаров Евгений Александрович","Дата рождения клиента":"09.10.1988","Контактный телефон":"+7 (951) 389-31-93","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Луговая, д 23","Марка а/м":"Subaru","Модель а/м":"Forester","VIN а/м":"","Регистрационный знак":"Е459УХ54","Количество водителей":"2","Минимальный возраст":"38","Минимальный стаж":"17","Оплачено":"6500"},{"№ в группе":"56","Начало действия":"30.01.2026","Окончание действия":"29.01.2027","Серия и № полиса":"ТТТ 7093186795","Первоначальный договор":"Договор ОСАГО ТТТ 7093186795 от 29.01.2026","Страхователь":"Мовшев Александр Николаевич","Дата рождения клиента":"02.01.1979","Контактный телефон":"+7 (953) 763-12-17","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Трактовая, д 26","Марка а/м":"ВАЗ/Lada","Модель а/м":"2112","VIN а/м":"XTA21121060379876","Регистрационный знак":"М037ОК154","Количество водителей":"1","Минимальный возраст":"47","Минимальный стаж":"26","Оплачено":"7500"},{"№ в группе":"57","Начало действия":"05.02.2026","Окончание действия":"04.02.2027","Серия и № полиса":"ТТТ 7093238952","Первоначальный договор":"Договор ОСАГО ТТТ 7093238952 от 30.01.2026","Страхователь":"Чубченко Дмитрий Владимирович","Дата рождения клиента":"21.06.1972","Контактный телефон":"+7 (996) 546-52-02","Адрес собственника":"632563, Новосибирская обл, Чулымский р-н, село Чикман, ул Набережная, д 27","Марка а/м":"ВАЗ/Lada","Модель а/м":"2107","VIN а/м":"XTA21074052166269","Регистрационный знак":"С814ВС154","Количество водителей":"1","Минимальный возраст":"54","Минимальный стаж":"36","Оплачено":"5200"},{"№ в группе":"58","Начало действия":"06.02.2026","Окончание действия":"05.02.2027","Серия и № полиса":"ХХХ 0611401139","Первоначальный договор":"Договор ОСАГО ХХХ 0611401139 от 30.01.2026","Страхователь":"Смушков Станислав Александрович","Дата рождения клиента":"30.08.1984","Контактный телефон":"+7 (960) 787-10-08","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Элеваторная, д 25","Марка а/м":"Honda","Модель а/м":"Vezel","VIN а/м":"","Регистрационный знак":"","Количество водителей":"3","Минимальный возраст":"41","Минимальный стаж":"5","Оплачено":"12600"},{"№ в группе":"59","Начало действия":"31.01.2026","Окончание действия":"30.01.2027","Серия и № полиса":"ХХХ 0611534684","Первоначальный договор":"Договор ОСАГО ХХХ 0611534684 от 30.01.2026","Страхователь":"Маркитан Владимир Викторович","Дата рождения клиента":"17.02.1980","Контактный телефон":"+7 (951) 398-37-36","Адрес собственника":"632552, Новосибирская обл, Чулымский р-н, г Чулым, ул Добролюбова, д 5","Марка а/м":"Chevrolet","Модель а/м":"NIVA","VIN а/м":"X9L21230040008899","Регистрационный знак":"Е517ХН54","Количество водителей":"2","Минимальный возраст":"46","Минимальный стаж":"21","Оплачено":"5300"},{"№ в группе":"60","Начало действия":"02.02.2026","Окончание действия":"01.02.2027","Серия и № полиса":"ТТТ 7093290851","Первоначальный договор":"Договор ОСАГО ТТТ 7093290851 от 31.01.2026","Страхователь":"Жиронкин Андрей Владимирович","Дата рождения клиента":"26.06.1972","Контактный телефон":"+7 (953) 775-26-52","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Советская, д 67А","Марка а/м":"Toyota","Модель а/м":"Corolla","VIN а/м":"NMTBZ22E10R008221","Регистрационный знак":"М502СМ63","Количество водителей":"1","Минимальный возраст":"54","Минимальный стаж":"35","Оплачено":"4650"},{"№ в группе":"61","Начало действия":"07.02.2026","Окончание действия":"06.02.2027","Серия и № полиса":"ТТТ 7093386889","Первоначальный договор":"Договор ОСАГО ТТТ 7093386889 от 03.02.2026","Страхователь":"Фадеева Наталья Евгеньевна","Дата рождения клиента":"21.12.1978","Контактный телефон":"+7 (913) 745-21-91","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, пер Кирова, д 8","Марка а/м":"Toyota","Модель а/м":"Premio","VIN а/м":"","Регистрационный знак":"","Количество водителей":"2","Минимальный возраст":"48","Минимальный стаж":"12","Оплачено":"9100"},{"№ в группе":"62","Начало действия":"07.02.2026","Окончание действия":"06.02.2027","Серия и № полиса":"ТТТ 7093444708","Первоначальный договор":"Договор ОСАГО ТТТ 7093444708 от 04.02.2026","Страхователь":"Вербицкий Александр Иванович","Дата рождения клиента":"15.08.1953","Контактный телефон":"+7 (913) 205-28-75","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Молодежная, д 18, кв 2","Марка а/м":"Chery","Модель а/м":"Tiggo/T11/T21","VIN а/м":"LVVDD14B8DD046865","Регистрационный знак":"С920НА154","Количество водителей":"2","Минимальный возраст":"43","Минимальный стаж":"24","Оплачено":"5600"},{"№ в группе":"63","Начало действия":"05.02.2026","Окончание действия":"04.02.2027","Серия и № полиса":"ТТТ 7093455539","Первоначальный договор":"Договор ОСАГО ТТТ 7093455539 от 04.02.2026","Страхователь":"Додукалова Дарья Евгеньевна","Дата рождения клиента":"22.01.1996","Контактный телефон":"+7 (913) 947-15-97","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Коммунистическая, д 9, кв 2","Марка а/м":"Toyota","Модель а/м":"Nadia","VIN а/м":"","Регистрационный знак":"А455СА154","Количество водителей":"2","Минимальный возраст":"40","Минимальный стаж":"18","Оплачено":"6100"},{"№ в группе":"64","Начало действия":"10.02.2026","Окончание действия":"09.02.2027","Серия и № полиса":"ТТТ 7093458666","Первоначальный договор":"Договор ОСАГО ТТТ 7093458666 от 04.02.2026","Страхователь":"Алехин Максим Алексеевич","Дата рождения клиента":"26.11.1985","Контактный телефон":"+7 (923) 259-07-60","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Дорожная, д 22, кв 3","Марка а/м":"Infiniti","Модель а/м":"Другая модель (легковой)","VIN а/м":"JN1TANS50U0006750","Регистрационный знак":"Р201ЕК154","Количество водителей":"3","Минимальный возраст":"37","Минимальный стаж":"13","Оплачено":"9650"},{"№ в группе":"65","Начало действия":"09.02.2026","Окончание действия":"08.02.2027","Серия и № полиса":"ТТТ 7093467429","Первоначальный договор":"Договор ОСАГО ТТТ 7093467429 от 04.02.2026","Страхователь":"Щепетинова Светлана Степановна","Дата рождения клиента":"02.02.1990","Контактный телефон":"+7 (913) 064-77-73","Адрес собственника":"632575, Новосибирская обл, Чулымский р-н, село Кабинетное, ул Новая, д 9, кв 1","Марка а/м":"Citroen","Модель а/м":"XSARA PICASSO","VIN а/м":"VF7CHNFUC98314735","Регистрационный знак":"Н393ЕО154","Количество водителей":"2","Минимальный возраст":"36","Минимальный стаж":"5","Оплачено":"9200"},{"№ в группе":"66","Начало действия":"10.02.2026","Окончание действия":"09.02.2027","Серия и № полиса":"ТТТ 7093500286","Первоначальный договор":"Договор ОСАГО ТТТ 7093500286 от 05.02.2026","Страхователь":"Бигдай Александр Викторович","Дата рождения клиента":"07.04.1980","Контактный телефон":"+7 (913) 476-04-27","Адрес собственника":"632561, Новосибирская обл, Чулымский р-н, село Иткуль, ул Комсомольская, д 60, кв 2","Марка а/м":"ГАЗ","Модель а/м":"3307","VIN а/м":"XTH330700M1380047","Регистрационный знак":"С921КО154","Количество водителей":"3","Минимальный возраст":"46","Минимальный стаж":"20","Оплачено":"8200"},{"№ в группе":"67","Начало действия":"06.02.2026","Окончание действия":"05.02.2027","Серия и № полиса":"ТТТ 7093500823","Первоначальный договор":"Договор ОСАГО ТТТ 7093500823 от 05.02.2026","Страхователь":"Рябыкин Андрей Ефимович","Дата рождения клиента":"21.04.1973","Контактный телефон":"+7 (951) 363-59-12","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Энтузиастов, д 9, кв 8","Марка а/м":"Nissan","Модель а/м":"PRIMERA","VIN а/м":"","Регистрационный знак":"Н835УН54","Количество водителей":"1","Минимальный возраст":"53","Минимальный стаж":"32","Оплачено":"6850"},{"№ в группе":"68","Начало действия":"07.02.2026","Окончание действия":"06.02.2027","Серия и № полиса":"ТТТ 7093500939","Первоначальный договор":"Договор ОСАГО ТТТ 7093500939 от 05.02.2026","Страхователь":"Дамм Сергей Александрович","Дата рождения клиента":"21.10.1965","Контактный телефон":"+7 (909) 533-23-98","Адрес собственника":"632581, Новосибирская обл, Чулымский р-н, село Ужаниха, Садовый пер, д 11","Марка а/м":"Toyota","Модель а/м":"Corona","VIN а/м":"","Регистрационный знак":"Р644УВ154","Количество водителей":"2","Минимальный возраст":"38","Минимальный стаж":"19","Оплачено":"5600"},{"№ в группе":"69","Начало действия":"06.02.2026","Окончание действия":"05.02.2027","Серия и № полиса":"ТТТ 7093515467","Первоначальный договор":"Договор ОСАГО ТТТ 7093515467 от 05.02.2026","Страхователь":"Пожидаева Наталья Михайловна","Дата рождения клиента":"21.12.1988","Контактный телефон":"+7 (913) 206-88-20","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Пушкина, д 14","Марка а/м":"Toyota","Модель а/м":"Corolla","VIN а/м":"","Регистрационный знак":"М135АМ154","Количество водителей":"1","Минимальный возраст":"38","Минимальный стаж":"18","Оплачено":"6925.34"},{"№ в группе":"70","Начало действия":"15.02.2026","Окончание действия":"14.02.2027","Серия и № полиса":"ТТТ 7093558601","Первоначальный договор":"Договор ОСАГО ТТТ 7093558601 от 06.02.2026","Страхователь":"Верхотуров Геннадий Афанасьевич","Дата рождения клиента":"02.10.1953","Контактный телефон":"+7 (913) 780-85-63","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Заречная, д 80, кв 2","Марка а/м":"Mitsubishi","Модель а/м":"MINICA","VIN а/м":"","Регистрационный знак":"О252ЕХ154","Количество водителей":"1","Минимальный возраст":"73","Минимальный стаж":"25","Оплачено":"2550"},{"№ в группе":"71","Начало действия":"18.02.2026","Окончание действия":"17.02.2027","Серия и № полиса":"ТТТ 7093560270","Первоначальный договор":"Договор ОСАГО ТТТ 7093560270 от 06.02.2026","Страхователь":"Курылёв Василий Васильевич","Дата рождения клиента":"28.10.1962","Контактный телефон":"+7 (913) 925-88-79","Адрес собственника":"632552, Новосибирская обл, Чулымский р-н, г Чулым, ул Островского, д 12, кв 1","Марка а/м":"Toyota","Модель а/м":"Camry","VIN а/м":"XW7BE40K50S011723","Регистрационный знак":"М003ЕЕ54","Количество водителей":"2","Минимальный возраст":"39","Минимальный стаж":"21","Оплачено":"6450"},{"№ в группе":"72","Начало действия":"08.02.2026","Окончание действия":"07.02.2027","Серия и № полиса":"ТТТ 7093611399","Первоначальный договор":"Договор ОСАГО ТТТ 7093611399 от 07.02.2026","Страхователь":"Черкасова Любовь Михайловна","Дата рождения клиента":"30.11.1970","Контактный телефон":"+7 (913) 944-20-65","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, мкр Чулым-3, ул Центральная, д 2, кв 10","Марка а/м":"ВАЗ","Модель а/м":"2107","VIN а/м":"XTA21074021637788","Регистрационный знак":"Р156МР154","Количество водителей":"1","Минимальный возраст":"55","Минимальный стаж":"33","Оплачено":"4500"},{"№ в группе":"73","Начало действия":"25.02.2026","Окончание действия":"24.02.2027","Серия и № полиса":"ТТТ 7093611469","Первоначальный договор":"Договор ОСАГО ТТТ 7093611469 от 07.02.2026","Страхователь":"Драница Александр Владимирович","Дата рождения клиента":"16.10.1962","Контактный телефон":"+7 (913) 474-57-42","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Молодежная, д 14, кв 2","Марка а/м":"ВАЗ/Lada","Модель а/м":"Largus","VIN а/м":"XTAKS0Y5LD0725748","Регистрационный знак":"С708ВС154","Количество водителей":"1","Минимальный возраст":"64","Минимальный стаж":"45","Оплачено":"4500"},{"№ в группе":"74","Начало действия":"13.02.2026","Окончание действия":"12.02.2027","Серия и № полиса":"ТТТ 7093611606","Первоначальный договор":"Договор ОСАГО ТТТ 7093611606 от 07.02.2026","Страхователь":"Куимов Евгений Геннадьевич","Дата рождения клиента":"08.05.1976","Контактный телефон":"+7 (983) 126-45-22","Адрес собственника":"632575, Новосибирская обл, Чулымский р-н, село Кабинетное, ул Черненко, д 21, кв 1","Марка а/м":"Toyota","Модель а/м":"Nadia","VIN а/м":"","Регистрационный знак":"К462ОВ154","Количество водителей":"1","Минимальный возраст":"50","Минимальный стаж":"32","Оплачено":"7800"},{"№ в группе":"75","Начало действия":"26.02.2026","Окончание действия":"25.02.2027","Серия и № полиса":"ТТТ 7093611914","Первоначальный договор":"Договор ОСАГО ТТТ 7093611914 от 07.02.2026","Страхователь":"Автономова Тамара Алексеевна","Дата рождения клиента":"09.07.1959","Контактный телефон":"+7 (913) 391-27-05","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Кожемякина, д 36, кв 7","Марка а/м":"Toyota","Модель а/м":"Passo","VIN а/м":"","Регистрационный знак":"В687УВ154","Количество водителей":"2","Минимальный возраст":"67","Минимальный стаж":"22","Оплачено":"4200"},{"№ в группе":"76","Начало действия":"09.02.2026","Окончание действия":"08.02.2027","Серия и № полиса":"ТТТ 7093612048","Первоначальный договор":"Договор ОСАГО ТТТ 7093612048 от 07.02.2026","Страхователь":"Мозуль Светлана Константиновна","Дата рождения клиента":"08.03.1973","Контактный телефон":"+7 (913) 472-19-40","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Рабочая, д 85","Марка а/м":"Toyota","Модель а/м":"COROLLA Spacio","VIN а/м":"","Регистрационный знак":"М173ОК154","Количество водителей":"1","Минимальный возраст":"53","Минимальный стаж":"28","Оплачено":"4700"},{"№ в группе":"77","Начало действия":"09.02.2026","Окончание действия":"08.02.2027","Серия и № полиса":"ТТТ 7093617987","Первоначальный договор":"Договор ОСАГО ТТТ 7093617987 от 07.02.2026","Страхователь":"Герасимов Сергей Сергеевич","Дата рождения клиента":"24.09.1975","Контактный телефон":"+7 (983) 000-19-65","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Садовая, д 1Г, кв 16","Марка а/м":"Hyundai","Модель а/м":"Creta","VIN а/м":"Z94G2811BMR310717","Регистрационный знак":"К413ОВ154","Количество водителей":"1","Минимальный возраст":"51","Минимальный стаж":"24","Оплачено":"5348.99"},{"№ в группе":"78","Начало действия":"14.02.2026","Окончание действия":"13.02.2027","Серия и № полиса":"ТТТ 7093710241","Первоначальный договор":"Договор ОСАГО ТТТ 7093710241 от 10.02.2026","Страхователь":"Карпинский Александр Николаевич","Дата рождения клиента":"25.04.1977","Контактный телефон":"+7 (903) 906-49-35","Адрес собственника":"632581, Новосибирская обл, Чулымский р-н, село Ужаниха, ул Новая, д 2, кв 2","Марка а/м":"ВАЗ","Модель а/м":"2114","VIN а/м":"XTA211440B4931649","Регистрационный знак":"А295ВС154","Количество водителей":"1","Минимальный возраст":"49","Минимальный стаж":"27","Оплачено":"6900"},{"№ в группе":"79","Начало действия":"16.02.2026","Окончание действия":"15.02.2027","Серия и № полиса":"ТТТ 7093721824","Первоначальный договор":"Договор ОСАГО ТТТ 7093721824 от 10.02.2026","Страхователь":"Маутер Владимир Рудольфович","Дата рождения клиента":"28.11.1962","Контактный телефон":"+7 (913) 750-67-84","Адрес собственника":"632581, Новосибирская обл, Чулымский р-н, село Ужаниха, ул Чикманская, д 29, кв 1","Марка а/м":"ГАЗ","Модель а/м":"31105","VIN а/м":"X9631105081425874","Регистрационный знак":"Х509УЕ54","Количество водителей":"1","Минимальный возраст":"64","Минимальный стаж":"43","Оплачено":"5100"},{"№ в группе":"80","Начало действия":"12.02.2026","Окончание действия":"11.02.2027","Серия и № полиса":"ТТТ 7093770693","Первоначальный договор":"Договор ОСАГО ТТТ 7093770693 от 11.02.2026","Страхователь":"Скрипниченко Тамара Леонтьевна","Дата рождения клиента":"08.07.1970","Контактный телефон":"","Адрес собственника":"632565, Новосибирская обл, Чулымский р-н, поселок Осиновский, ул Лесная, д 10, кв 2","Марка а/м":"Chevrolet","Модель а/м":"NIVA","VIN а/м":"X9L21230070174166","Регистрационный знак":"В668НС154","Количество водителей":"1","Минимальный возраст":"57","Минимальный стаж":"24","Оплачено":"6500"},{"№ в группе":"81","Начало действия":"19.02.2026","Окончание действия":"18.02.2027","Серия и № полиса":"ТТТ 7093775312","Первоначальный договор":"Договор ОСАГО ТТТ 7093775312 от 11.02.2026","Страхователь":"Денисов Сергей Николаевич","Дата рождения клиента":"14.09.1957","Контактный телефон":"+7 (952) 929-45-41","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Володарского, д 35, кв 1","Марка а/м":"Toyota","Модель а/м":"Caldina","VIN а/м":"","Регистрационный знак":"Н194ТС54","Количество водителей":"1","Минимальный возраст":"69","Минимальный стаж":"22","Оплачено":"4200"},{"№ в группе":"82","Начало действия":"16.02.2026","Окончание действия":"15.02.2027","Серия и № полиса":"ТТТ 7093788051","Первоначальный договор":"Договор ОСАГО ТТТ 7093788051 от 11.02.2026","Страхователь":"Сочивкин Александр Сергеевич","Дата рождения клиента":"09.07.1954","Контактный телефон":"+7 (913) 895-52-39","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Максима Горького, д 65А, кв 1","Марка а/м":"Toyota","Модель а/м":"Carina","VIN а/м":"","Регистрационный знак":"В226АН154","Количество водителей":"2","Минимальный возраст":"51","Минимальный стаж":"27","Оплачено":"4700"},{"№ в группе":"83","Начало действия":"16.02.2026","Окончание действия":"15.02.2027","Серия и № полиса":"ТТТ 7093788323","Первоначальный договор":"Договор ОСАГО ТТТ 7093788323 от 11.02.2026","Страхователь":"Сочивкин Александр Сергеевич","Дата рождения клиента":"09.07.1954","Контактный телефон":"+7 (913) 895-52-39","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Максима Горького, д 65А, кв 1","Марка а/м":"УАЗ","Модель а/м":"3962","VIN а/м":"","Регистрационный знак":"В510ОТ54","Количество водителей":"2","Минимальный возраст":"51","Минимальный стаж":"27","Оплачено":"4000"},{"№ в группе":"84","Начало действия":"13.02.2026","Окончание действия":"12.02.2027","Серия и № полиса":"ТТТ 7093829603","Первоначальный договор":"Договор ОСАГО ТТТ 7093829603 от 12.02.2026","Страхователь":"Молгачёва Раиза Николаевна","Дата рождения клиента":"25.06.1951","Контактный телефон":"+7 (960) 797-49-03","Адрес собственника":"632564, Новосибирская обл, Чулымский р-н, село Большеникольское, ул Верхняя, д 14","Марка а/м":"ВАЗ","Модель а/м":"2121 Niva","VIN а/м":"XTA212130X1387392","Регистрационный знак":"М410СУ54","Количество водителей":"1","Минимальный возраст":"72","Минимальный стаж":"53","Оплачено":"4400"},{"№ в группе":"85","Начало действия":"14.02.2026","Окончание действия":"13.02.2027","Серия и № полиса":"ТТТ 7093829789","Первоначальный договор":"Договор ОСАГО ТТТ 7093829789 от 12.02.2026","Страхователь":"Одиница Сергей Васильевич","Дата рождения клиента":"21.04.1957","Контактный телефон":"+7 (000) 000-00-00","Адрес собственника":"632552, Новосибирская обл, Чулымский р-н, г Чулым, ул Добролюбова, д 2А, кв 7","Марка а/м":"ВАЗ","Модель а/м":"2107","VIN а/м":"XTA21074052091604","Регистрационный знак":"С356СО54","Количество водителей":"1","Минимальный возраст":"69","Минимальный стаж":"31","Оплачено":"4200"},{"№ в группе":"86","Начало действия":"12.02.2026","Окончание действия":"11.02.2027","Серия и № полиса":"ТТТ 7093830502","Первоначальный договор":"Договор ОСАГО ТТТ 7093830502 от 12.02.2026","Страхователь":"Кожедубова Юлия Владимировна","Дата рождения клиента":"19.09.1973","Контактный телефон":"+7 (913) 940-43-31","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Коммунистическая, д 17","Марка а/м":"Toyota","Модель а/м":"Rav4","VIN а/м":"JTMBH31V605007602","Регистрационный знак":"О555НВ54","Количество водителей":"1","Минимальный возраст":"53","Минимальный стаж":"16","Оплачено":"6100"},{"№ в группе":"87","Начало действия":"18.02.2026","Окончание действия":"17.02.2027","Серия и № полиса":"ТТТ 7093831505","Первоначальный договор":"Договор ОСАГО ТТТ 7093831505 от 12.02.2026","Страхователь":"Воронов Алексей Севостьянович","Дата рождения клиента":"29.01.1955","Контактный телефон":"+7 (983) 307-58-93","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Восточная, д 12, кв 2","Марка а/м":"ВАЗ/Lada","Модель а/м":"2191/Granta","VIN а/м":"XTA219110FY154938","Регистрационный знак":"С331ТР154","Количество водителей":"3","Минимальный возраст":"43","Минимальный стаж":"23","Оплачено":"4600"},{"№ в группе":"88","Начало действия":"17.02.2026","Окончание действия":"16.02.2027","Серия и № полиса":"ТТТ 7093832833","Первоначальный договор":"Договор ОСАГО ТТТ 7093832833 от 12.02.2026","Страхователь":"Кулаков Александр Владимирович","Дата рождения клиента":"13.05.1963","Контактный телефон":"+7 (913) 754-20-24","Адрес собственника":"632561, Новосибирская обл, Чулымский р-н, село Новоиткульское, ул Ленина, д 33, кв 1","Марка а/м":"Toyota","Модель а/м":"Rav4","VIN а/м":"XW7RDREV40S029812","Регистрационный знак":"К192ВМ154","Количество водителей":"2","Минимальный возраст":"40","Минимальный стаж":"22","Оплачено":"5700"},{"№ в группе":"89","Начало действия":"21.02.2026","Окончание действия":"20.02.2027","Серия и № полиса":"ТТТ 7093841355","Первоначальный договор":"Договор ОСАГО ТТТ 7093841355 от 12.02.2026","Страхователь":"Гатилов Александр Александрович","Дата рождения клиента":"23.09.1967","Контактный телефон":"+7 (952) 902-01-31","Адрес собственника":"632552, Новосибирская обл, Чулымский р-н, г Чулым, ул Димитрова, д 32А","Марка а/м":"Chevrolet","Модель а/м":"NIVA","VIN а/м":"X9L21230070180807","Регистрационный знак":"В045ВМ154","Количество водителей":"1","Минимальный возраст":"59","Минимальный стаж":"37","Оплачено":"6000"},{"№ в группе":"90","Начало действия":"18.02.2026","Окончание действия":"17.02.2027","Серия и № полиса":"ТТТ 7093887728","Первоначальный договор":"Договор ОСАГО ТТТ 7093887728 от 13.02.2026","Страхователь":"Кондраков Сергей Юрьевич","Дата рождения клиента":"30.10.1959","Контактный телефон":"+7 (913) 743-97-86","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Садовая, д 1в, кв 19","Марка а/м":"УАЗ","Модель а/м":"3303","VIN а/м":"XTT330300N0157277","Регистрационный знак":"Н012ЕТ54","Количество водителей":"3","Минимальный возраст":"42","Минимальный стаж":"24","Оплачено":"4500"},{"№ в группе":"91","Начало действия":"19.02.2026","Окончание действия":"18.02.2027","Серия и № полиса":"ТТТ 7093887806","Первоначальный договор":"Договор ОСАГО ТТТ 7093887806 от 13.02.2026","Страхователь":"Алексеев Александр Яковлевич","Дата рождения клиента":"28.02.1957","Контактный телефон":"+7 (913) 470-81-24","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Мира, д 14, кв 1","Марка а/м":"ВАЗ","Модель а/м":"2112","VIN а/м":"XTA21120020086096","Регистрационный знак":"Х454ЕО54","Количество водителей":"1","Минимальный возраст":"69","Минимальный стаж":"51","Оплачено":"4200"},{"№ в группе":"92","Начало действия":"27.02.2026","Окончание действия":"26.02.2027","Серия и № полиса":"ТТТ 7093888638","Первоначальный договор":"Договор ОСАГО ТТТ 7093888638 от 13.02.2026","Страхователь":"Белышев Анатолий Григорьевич","Дата рождения клиента":"15.04.1957","Контактный телефон":"+7 (913) 018-63-92","Адрес собственника":"632588, Новосибирская обл, Чулымский р-н, поселок Михайловский, ул Молодежная, д 7, кв 1","Марка а/м":"Chevrolet","Модель а/м":"NIVA","VIN а/м":"X9L21230080234291","Регистрационный знак":"М197АМ154","Количество водителей":"1","Минимальный возраст":"69","Минимальный стаж":"26","Оплачено":"4200"},{"№ в группе":"93","Начало действия":"14.02.2026","Окончание действия":"13.02.2027","Серия и № полиса":"ХХХ 0616161031","Первоначальный договор":"Договор ОСАГО ХХХ 0616161031 от 13.02.2026","Страхователь":"Степанишин Александр Степанович","Дата рождения клиента":"13.06.1973","Контактный телефон":"+7 (913) 724-20-55","Адрес собственника":"632561, Новосибирская обл, Чулымский р-н, село Иткуль, ул Комсомольская, д 69","Марка а/м":"ВАЗ","Модель а/м":"2121 Niva","VIN а/м":"XTA212130W1327940","Регистрационный знак":"В767РТ154","Количество водителей":"1","Минимальный возраст":"53","Минимальный стаж":"8","Оплачено":"6400"},{"№ в группе":"94","Начало действия":"15.02.2026","Окончание действия":"14.02.2027","Серия и № полиса":"ТТТ 7093944417","Первоначальный договор":"Договор ОСАГО ТТТ 7093944417 от 14.02.2026","Страхователь":"Павлов Вячеслав Владимирович","Дата рождения клиента":"28.02.1981","Контактный телефон":"+7 (923) 158-10-70","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул П.Полянского, д 28","Марка а/м":"Honda","Модель а/м":"CR-V","VIN а/м":"SHSRE78708U010445","Регистрационный знак":"Т231ТК150","Количество водителей":"2","Минимальный возраст":"43","Минимальный стаж":"19","Оплачено":"6500"},{"№ в группе":"95","Начало действия":"21.02.2026","Окончание действия":"20.02.2027","Серия и № полиса":"ТТТ 7093944648","Первоначальный договор":"Договор ОСАГО ТТТ 7093944648 от 14.02.2026","Страхователь":"Обухов Алексей Владимирович","Дата рождения клиента":"29.11.1983","Контактный телефон":"+7 (962) 840-73-42","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Молодежная, д 10, кв 1","Марка а/м":"Lexus","Модель а/м":"RX","VIN а/м":"2T2HA31U94C012531","Регистрационный знак":"С755АТ154","Количество водителей":"3","Минимальный возраст":"43","Минимальный стаж":"13","Оплачено":"7400"},{"№ в группе":"96","Начало действия":"15.02.2026","Окончание действия":"14.02.2027","Серия и № полиса":"ТТТ 7093945169","Первоначальный договор":"Договор ОСАГО ТТТ 7093945169 от 14.02.2026","Страхователь":"Гауцель Александр Викторович","Дата рождения клиента":"03.10.1979","Контактный телефон":"+7 (952) 929-20-67","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Чехова, д 4а, кв 3","Марка а/м":"Chevrolet","Модель а/м":"NIVA","VIN а/м":"X9L212300H0635239","Регистрационный знак":"Е637ХХ154","Количество водителей":"1","Минимальный возраст":"47","Минимальный стаж":"29","Оплачено":"4550"},{"№ в группе":"97","Начало действия":"17.02.2026","Окончание действия":"16.02.2027","Серия и № полиса":"ТТТ 7093945570","Первоначальный договор":"Договор ОСАГО ТТТ 7093945570 от 14.02.2026","Страхователь":"Мемикенов Молдабай Ислямович","Дата рождения клиента":"15.10.1969","Контактный телефон":"+7 (913) 473-33-10","Адрес собственника":"632552, Новосибирская обл, Чулымский р-н, г Чулым, ул Карла Маркса, д 31","Марка а/м":"Toyota","Модель а/м":"Corona","VIN а/м":"","Регистрационный знак":"Р116СО154","Количество водителей":"1","Минимальный возраст":"57","Минимальный стаж":"23","Оплачено":"5000"},{"№ в группе":"98","Начало действия":"21.02.2026","Окончание действия":"20.02.2027","Серия и № полиса":"ТТТ 7094050115","Первоначальный договор":"Договор ОСАГО ТТТ 7094050115 от 17.02.2026","Страхователь":"Морозов Вадим Анатольевич","Дата рождения клиента":"26.08.1965","Контактный телефон":"+7 (913) 945-58-13","Адрес собственника":"632552, Новосибирская обл, Чулымский р-н, г Чулым, ул Островского, д 4, кв 3","Марка а/м":"ВАЗ/Lada","Модель а/м":"2107","VIN а/м":"XTA210740BY021252","Регистрационный знак":"А783РО154","Количество водителей":"1","Минимальный возраст":"61","Минимальный стаж":"36","Оплачено":"4200"},{"№ в группе":"99","Начало действия":"18.02.2026","Окончание действия":"17.02.2027","Серия и № полиса":"ТТТ 7094068337","Первоначальный договор":"Договор ОСАГО ТТТ 7094068337 от 17.02.2026","Страхователь":"Старостенко Дмитрий Александрович","Дата рождения клиента":"14.05.1987","Контактный телефон":"+7 (953) 773-13-75","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Энтузиастов, д 7, кв 3","Марка а/м":"ВАЗ/Lada","Модель а/м":"21099","VIN а/м":"XTA210990Y2627353","Регистрационный знак":"М279ВА154","Количество водителей":"1","Минимальный возраст":"39","Минимальный стаж":"20","Оплачено":"6500"},{"№ в группе":"100","Начало действия":"18.02.2026","Окончание действия":"17.02.2027","Серия и № полиса":"ХХХ 0617388154","Первоначальный договор":"Договор ОСАГО ХХХ 0617388154 от 17.02.2026","Страхователь":"Волков Сергей Викторович","Дата рождения клиента":"17.03.1975","Контактный телефон":"+7 (913) 000-02-34","Адрес собственника":"632552, Новосибирская обл, Чулымский р-н, г Чулым, ул Островского, д 5, кв 16","Марка а/м":"Honda","Модель а/м":"CR-V","VIN а/м":"SHSRE78709U000477","Регистрационный знак":"А729ЕР154","Количество водителей":"1","Минимальный возраст":"51","Минимальный стаж":"27","Оплачено":"6150"},{"№ в группе":"101","Начало действия":"20.02.2026","Окончание действия":"19.02.2027","Серия и № полиса":"ТТТ 7094107880","Первоначальный договор":"Договор ОСАГО ТТТ 7094107880 от 18.02.2026","Страхователь":"Лунёв Александр Сергеевич","Дата рождения клиента":"17.03.1983","Контактный телефон":"+7 (913) 757-53-36","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Луговая, д 41","Марка а/м":"ВАЗ","Модель а/м":"2107","VIN а/м":"X7D21070050045642","Регистрационный знак":"Н364ОВ154","Количество водителей":"1","Минимальный возраст":"43","Минимальный стаж":"20","Оплачено":"5500"},{"№ в группе":"102","Начало действия":"23.02.2026","Окончание действия":"22.02.2027","Серия и № полиса":"ТТТ 7094128080","Первоначальный договор":"Договор ОСАГО ТТТ 7094128080 от 18.02.2026","Страхователь":"Соколов Сергей Николаевич","Дата рождения клиента":"22.02.1962","Контактный телефон":"+7 (913) 793-42-30","Адрес собственника":"632552, Новосибирская обл, Чулымский р-н, г Чулым, ул Семафорная, д 7, кв 3","Марка а/м":"Nissan","Модель а/м":"X-Trail","VIN а/м":"JN1TANT30U0017775","Регистрационный знак":"Е563ХТ154","Количество водителей":"2","Минимальный возраст":"44","Минимальный стаж":"11","Оплачено":"6500"},{"№ в группе":"103","Начало действия":"22.02.2026","Окончание действия":"21.02.2027","Серия и № полиса":"ТТТ 7094143654","Первоначальный договор":"Договор ОСАГО ТТТ 7094143654 от 18.02.2026","Страхователь":"Караблин Денис Владимирович","Дата рождения клиента":"20.01.1985","Контактный телефон":"+7 (961) 875-62-83","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Кооперативная, д 41","Марка а/м":"УАЗ","Модель а/м":"3741","VIN а/м":"XTT374195K1213206","Регистрационный знак":"А154РУ154","Количество водителей":"2","Минимальный возраст":"41","Минимальный стаж":"12","Оплачено":"5100"},{"№ в группе":"104","Начало действия":"23.02.2026","Окончание действия":"22.02.2027","Серия и № полиса":"ХХХ 0617791864","Первоначальный договор":"Договор ОСАГО ХХХ 0617791864 от 18.02.2026","Страхователь":"Репетюк Валентин Александрович","Дата рождения клиента":"11.08.1980","Контактный телефон":"+7 (913) 722-91-11","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Чехова, д 1а, кв 1","Марка а/м":"Toyota","Модель а/м":"Opa","VIN а/м":"","Регистрационный знак":"М722ЕЕ54","Количество водителей":"1","Минимальный возраст":"46","Минимальный стаж":"28","Оплачено":"5650"},{"№ в группе":"105","Начало действия":"25.02.2026","Окончание действия":"24.02.2027","Серия и № полиса":"ТТТ 7094161710","Первоначальный договор":"Договор ОСАГО ТТТ 7094161710 от 19.02.2026","Страхователь":"Иванов Василий Николаевич","Дата рождения клиента":"07.01.1954","Контактный телефон":"+7 (952) 912-17-72","Адрес собственника":"632570, Новосибирская обл, Чулымский р-н, село Куликовское, ул Центральная, д 36, кв 2","Марка а/м":"Toyota","Модель а/м":"Caldina","VIN а/м":"","Регистрационный знак":"К519МС154","Количество водителей":"1","Минимальный возраст":"72","Минимальный стаж":"40","Оплачено":"5200"},{"№ в группе":"106","Начало действия":"22.02.2026","Окончание действия":"21.02.2027","Серия и № полиса":"ТТТ 7094213922","Первоначальный договор":"Договор ОСАГО ТТТ 7094213922 от 20.02.2026","Страхователь":"Перехожев Юрий Николаевич","Дата рождения клиента":"20.03.1966","Контактный телефон":"+7 (913) 005-96-80","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Мельничная, д 60","Марка а/м":"ВАЗ/Lada","Модель а/м":"2107","VIN а/м":"XTA21074092868307","Регистрационный знак":"М820РТ154","Количество водителей":"2","Минимальный возраст":"32","Минимальный стаж":"13","Оплачено":"5380"},{"№ в группе":"107","Начало действия":"22.02.2026","Окончание действия":"21.02.2027","Серия и № полиса":"ТТТ 7094266971","Первоначальный договор":"Договор ОСАГО ТТТ 7094266971 от 21.02.2026","Страхователь":"Ефремов Иван Андреевич","Дата рождения клиента":"13.03.1992","Контактный телефон":"+7 (913) 798-73-47","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Пролетарская, д 32","Марка а/м":"ГАЗ","Модель а/м":"2705","VIN а/м":"X9627050070548655","Регистрационный знак":"О771ОТ154","Количество водителей":"1","Минимальный возраст":"34","Минимальный стаж":"16","Оплачено":"9480"},{"№ в группе":"108","Начало действия":"22.02.2026","Окончание действия":"21.02.2027","Серия и № полиса":"ТТТ 7094267007","Первоначальный договор":"Договор ОСАГО ТТТ 7094267007 от 21.02.2026","Страхователь":"Лапаткин Юрий Леонидович","Дата рождения клиента":"18.11.1962","Контактный телефон":"+7 (913) 201-36-69","Адрес собственника":"632552, Новосибирская обл, Чулымский р-н, г Чулым, ул Добролюбова, д 2, кв 11","Марка а/м":"Chevrolet","Модель а/м":"NIVA","VIN а/м":"X9L21230090274615","Регистрационный знак":"В027АО154","Количество водителей":"1","Минимальный возраст":"64","Минимальный стаж":"30","Оплачено":"4700"},{"№ в группе":"109","Начало действия":"22.02.2026","Окончание действия":"21.02.2027","Серия и № полиса":"ТТТ 7094270462","Первоначальный договор":"Договор ОСАГО ТТТ 7094270462 от 21.02.2026","Страхователь":"Семенюк Владимир Николаевич","Дата рождения клиента":"19.03.1961","Контактный телефон":"+7 (923) 601-65-79","Адрес собственника":"632561, Новосибирская обл, Чулымский р-н, село Новоиткульское, ул Мира, д 5, кв 2","Марка а/м":"Renault","Модель а/м":"Logan","VIN а/м":"X7C4SRAV459249221","Регистрационный знак":"Е762ТТ154","Количество водителей":"1","Минимальный возраст":"65","Минимальный стаж":"44","Оплачено":"4200"},{"№ в группе":"110","Начало действия":"27.02.2026","Окончание действия":"26.02.2027","Серия и № полиса":"ТТТ 7094335529","Первоначальный договор":"Договор ОСАГО ТТТ 7094335529 от 24.02.2026","Страхователь":"Гейко Любовь Михайловна","Дата рождения клиента":"31.07.1956","Контактный телефон":"+7 (913) 712-10-09","Адрес собственника":"632553, Новосибирская обл, Чулымский р-н, г Чулым, мкр Чулым-3, ул Центральная, д 6, кв 4","Марка а/м":"Mitsubishi","Модель а/м":"RVR","VIN а/м":"","Регистрационный знак":"К671ОК154","Количество водителей":"1","Минимальный возраст":"47","Минимальный стаж":"26","Оплачено":"5700"},{"№ в группе":"111","Начало действия":"26.02.2026","Окончание действия":"25.02.2027","Серия и № полиса":"ТТТ 7094346676","Первоначальный договор":"Договор ОСАГО ТТТ 7094346676 от 24.02.2026","Страхователь":"Соловьев Виктор Владимирович","Дата рождения клиента":"11.11.1958","Контактный телефон":"+7 (913) 944-54-65","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, Иткульский пер, д 23, кв 1","Марка а/м":"Chery","Модель а/м":"Tiggo/T11/T21","VIN а/м":"LVVDB11B0ED070279","Регистрационный знак":"У830РУ174","Количество водителей":"1","Минимальный возраст":"68","Минимальный стаж":"45","Оплачено":"5200"},{"№ в группе":"112","Начало действия":"26.02.2026","Окончание действия":"25.02.2027","Серия и № полиса":"ХХХ 0619685903","Первоначальный договор":"Договор ОСАГО ХХХ 0619685903 от 25.02.2026","Страхователь":"Дебелый Анатолий Владимирович","Дата рождения клиента":"15.04.1960","Контактный телефон":"+7 (951) 384-46-43","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Рабочая, д 83","Марка а/м":"ВАЗ","Модель а/м":"2107","VIN а/м":"XTA21074021669802","Регистрационный знак":"Т953УТ54","Количество водителей":"1","Минимальный возраст":"66","Минимальный стаж":"13","Оплачено":"7500"},{"№ в группе":"113","Начало действия":"28.02.2026","Окончание действия":"27.02.2027","Серия и № полиса":"ХХХ 0619694283","Первоначальный договор":"Договор ОСАГО ХХХ 0619694283 от 25.02.2026","Страхователь":"Маренков Виктор Степанович","Дата рождения клиента":"28.07.1946","Контактный телефон":"+7 (913) 206-88-33","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, Элеваторный пер, д 11, кв 2","Марка а/м":"ВАЗ","Модель а/м":"2121 Niva","VIN а/м":"XTA212130W1369325","Регистрационный знак":"О661ОХ54","Количество водителей":"1","Минимальный возраст":"80","Минимальный стаж":"45","Оплачено":"4500"},{"№ в группе":"114","Начало действия":"27.02.2026","Окончание действия":"26.02.2027","Серия и № полиса":"ХХХ 0620049082","Первоначальный договор":"Договор ОСАГО ХХХ 0620049082 от 26.02.2026","Страхователь":"Васяев Александр Иванович","Дата рождения клиента":"20.04.1971","Контактный телефон":"+7 (913) 473-47-35","Адрес собственника":"632551, Новосибирская обл, Чулымский р-н, г Чулым, ул Крупской, д 22","Марка а/м":"ГАЗ","Модель а/м":"3302","VIN а/м":"X9633020072272554","Регистрационный знак":"О412ВК154","Количество водителей":"2","Минимальный возраст":"32","Минимальный стаж":"11","Оплачено":"8650"},{"№ в группе":"115","Начало действия":"28.02.2026","Окончание действия":"27.02.2027","Серия и № полиса":"ТТТ 7094461417","Первоначальный договор":"Договор ОСАГО ТТТ 7094461417 от 26.02.2026","Страхователь":"Кочин Виталий Николаевич","Дата рождения клиента":"04.12.1968","Контактный телефон":"+7 (983) 308-51-48","Адрес собственника":"632582, Новосибирская обл, Чулымский р-н, поселок Базово, ул Центральная, д 10, кв 1","Марка а/м":"Chevrolet","Модель а/м":"NIVA","VIN а/м":"X9L21230080259594","Регистрационный знак":"С673НА154","Количество водителей":"2","Минимальный возраст":"33","Минимальный стаж":"11","Оплачено":"5400"}]
+;
+
+// ========== TABS ==========
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active', (i===0&&name==='search')||(i===1&&name==='bday')||(i===2&&name==='expiry'));
+  });
+  document.getElementById('tab-search').classList.toggle('active', name==='search');
+  document.getElementById('tab-bday').classList.toggle('active', name==='bday');
+  document.getElementById('tab-expiry').classList.toggle('active', name==='expiry');
+}
+
+// ========== UTILITIES ==========
+function esc(s) {
+  return String(s||'').replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function norm(s){ return String(s||'').toLowerCase().trim(); }
+function phoneToCall(p){ return 'tel:'+p.replace(/[^+\d]/g,''); }
+function phoneToTg(p){ const d=p.replace(/[^\d]/g,''); return 'https://t.me/+'+d; }
+function phoneToMax(p){ const d=p.replace(/[^\d]/g,''); return 'https://max.ru/call/+'+d; }
+function phoneToWa(p){ const d=p.replace(/[^\d]/g,''); return 'https://wa.me/'+d; }
+function phoneToSms(p,msg){ return 'sms:'+p.replace(/[^+\d]/g,'')+'?body='+encodeURIComponent(msg); }
+
+// ========== BIRTHDAY LOGIC ==========
+function parseBday(str) {
+  // str format: DD.MM.YYYY
+  if (!str || str.length < 8) return null;
+  const p = str.split('.');
+  if (p.length !== 3) return null;
+  return { day: parseInt(p[0],10), month: parseInt(p[1],10) };
+}
+
+function getBdayStatus(bdayStr) {
+  if (!bdayStr) return null;
+  const bd = parseBday(bdayStr);
+  if (!bd) return null;
+  const now = new Date();
+  const today = { day: now.getDate(), month: now.getMonth()+1 };
+  // Days until birthday this year (or next)
+  const thisYear = new Date(now.getFullYear(), bd.month-1, bd.day);
+  const diff = Math.round((thisYear - now) / 86400000);
+  const normDiff = diff < 0 ? diff + 365 : diff;
+  if (normDiff === 0) return { label: '🎉 СЕГОДНЯ!', daysLeft: 0, isToday: true };
+  if (normDiff <= 2) return { label: `ЧЕРЕЗ ${normDiff} ДН.`, daysLeft: normDiff, isToday: false };
+  return null;
+}
+
+function getFirstName(fullName) {
+  // Russian name: Фамилия Имя Отчество
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length >= 3) return parts[1] + ' ' + parts[2]; // Имя Отчество
+  if (parts.length === 2) return parts[1];
+  return fullName;
+}
+
+function makeBdayMsg(fullName) {
+  const namePatronymic = getFirstName(fullName);
+  return `Уважаемый(ая) ${namePatronymic}! Сердечно поздравляем Вас с Днём рождения! Желаем крепкого здоровья, счастья и удачи на дороге! Ваш Колибриполис 🎂`;
+}
+
+function renderBdayCards() {
+  const items = [];
+  DB.forEach(r => {
+    const status = getBdayStatus(r['Дата рождения клиента']);
+    if (status) items.push({ r, status });
+  });
+  items.sort((a,b) => a.status.daysLeft - b.status.daysLeft);
+
+  document.getElementById('bday-count').textContent = items.length;
+  document.getElementById('bday-badge').textContent = items.length;
+
+  if (items.length === 0) {
+    document.getElementById('bday-container').innerHTML = `<div class="bday-empty">🎂 В БЛИЖАЙШИЕ 2 ДНЯ ДНЕЙ РОЖДЕНИЯ НЕТ</div>`;
+    return;
+  }
+
+  const html = items.map(({r, status}) => {
+    const phone = r['Контактный телефон'] || '';
+    const name = r['Страхователь'] || '—';
+    const msg = makeBdayMsg(name);
+    const car = [r['Марка а/м'], r['Модель а/м']].filter(Boolean).join(' ') || '—';
+    const bday = r['Дата рождения клиента'] || '—';
+
+    const btns = phone ? `
+      <a href="${esc(phoneToCall(phone))}" class="bday-btn call">📞 ПОЗВОНИТЬ</a>
+      <a href="${esc(phoneToTg(phone))}" target="_blank" class="bday-btn tg">✈ TELEGRAM</a>
+    ` : '<span style="color:var(--text-dim);font-size:11px;letter-spacing:1px">ТЕЛЕФОН НЕ УКАЗАН</span>';
+
+    return `<div class="bday-card">
+      <div class="bday-card-accent"></div>
+      <div class="bday-card-header">
+        <div class="bday-name">${esc(name)}</div>
+        <div class="bday-tag ${status.isToday ? 'today' : 'soon'}">${esc(status.label)}</div>
+      </div>
+      <div class="bday-card-body">
+        <div class="bday-info">
+          <div class="bday-info-item">
+            <div class="bday-info-label">Дата рождения</div>
+            <div class="bday-info-val gold">${esc(bday)}</div>
+          </div>
+          <div class="bday-info-item">
+            <div class="bday-info-label">Телефон</div>
+            <div class="bday-info-val">${esc(phone||'—')}</div>
+          </div>
+          <div class="bday-info-item">
+            <div class="bday-info-label">Автомобиль</div>
+            <div class="bday-info-val">${esc(car)}</div>
+          </div>
+          <div class="bday-info-item">
+            <div class="bday-info-label">Полис</div>
+            <div class="bday-info-val">${esc(r['Серия и № полиса']||'—')}</div>
+          </div>
+        </div>
+        <div style="background:rgba(41,121,255,0.06);border:1px solid rgba(41,121,255,0.15);padding:8px 10px;font-size:11px;color:rgba(41,121,255,0.8);line-height:1.5;clip-path:polygon(4px 0%,100% 0%,calc(100% - 4px) 100%,0% 100%);">
+          <span style="color:rgba(41,121,255,0.5);font-size:9px;letter-spacing:2px;">ТЕКСТ ПОЗДРАВЛЕНИЯ:</span><br>${esc(msg)}
+        </div>
+        <div class="bday-actions">${btns}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('bday-container').innerHTML = html;
+}
+
+// ========== SEARCH CARD ==========
+function formatCard(r) {
+  const phone = r["Контактный телефон"] || "";
+  const phoneHtml = phone ? `
+    <div class="phone-row">
+      <span class="phone-val">${esc(phone)}</span>
+      <div class="phone-actions">
+        <a href="${esc(phoneToCall(phone))}" class="phone-btn call" title="Позвонить">📞</a>
+        <a href="${esc(phoneToTg(phone))}" target="_blank" class="phone-btn tg" title="Telegram">✈</a>
+      </div>
+    </div>` : '<span class="card-val">—</span>';
+
+  const opl = r["Оплачено"] ? r["Оплачено"] + " ₽" : "—";
+  const car = [r["Марка а/м"], r["Модель а/м"]].filter(Boolean).join(" ") || "—";
+  const dr = [r["Количество водителей"], r["Минимальный возраст"], r["Минимальный стаж"]]
+    .map((v,i)=>v?["водит.","лет","лет стажа"][i]+": "+v:"").filter(Boolean).join(" / ");
+  const bdayStatus = getBdayStatus(r['Дата рождения клиента']);
+  const bdayBadge = bdayStatus ? ` <span style="background:rgba(41,121,255,0.2);border:1px solid rgba(41,121,255,0.5);color:var(--accent);font-size:9px;padding:2px 6px;clip-path:polygon(3px 0%,100% 0%,calc(100% - 3px) 100%,0% 100%)">${esc(bdayStatus.label)}</span>` : '';
+
+  return `<div class="card">
+    <div class="card-accent"></div>
+    <div class="card-header">
+      <div>
+        <div class="card-num">ЗАПИСЬ № ${esc(r["№ в группе"])}</div>
+        <div class="card-name">${esc(r["Страхователь"]||"—")}${bdayBadge}</div>
+      </div>
+      <div class="card-badge">ОСАГО</div>
+    </div>
+    <div class="card-body">
+      <div class="card-section-title">ПОЛИС</div>
+      <div class="card-row"><span class="card-key">Серия и №</span><span class="card-val highlight">${esc(r["Серия и № полиса"]||"—")}</span></div>
+      <div class="card-row"><span class="card-key">Начало</span><span class="card-val">${esc(r["Начало действия"]||"—")}</span></div>
+      <div class="card-row"><span class="card-key">Окончание</span><span class="card-val">${esc(r["Окончание действия"]||"—")}</span></div>
+      <div class="card-row"><span class="card-key">Договор</span><span class="card-val">${esc(r["Первоначальный договор"]||"—")}</span></div>
+      <div class="divider"></div>
+      <div class="card-section-title">КЛИЕНТ</div>
+      <div class="card-row"><span class="card-key">Дата рождения</span><span class="card-val">${esc(r["Дата рождения клиента"]||"—")}</span></div>
+      <div class="card-row"><span class="card-key">Телефон</span>${phoneHtml}</div>
+      <div class="card-row"><span class="card-key">Адрес</span><span class="card-val">${esc(r["Адрес собственника"]||"—")}</span></div>
+      <div class="divider"></div>
+      <div class="card-section-title">АВТОМОБИЛЬ</div>
+      <div class="card-row"><span class="card-key">Марка / модель</span><span class="card-val highlight">${esc(car)}</span></div>
+      <div class="card-row"><span class="card-key">VIN</span><span class="card-val">${esc(r["VIN а/м"]||"—")}</span></div>
+      <div class="card-row"><span class="card-key">Рег. знак</span><span class="card-val highlight">${esc(r["Регистрационный знак"]||"—")}</span></div>
+      ${dr ? `<div class="card-row"><span class="card-key">Допуск</span><span class="card-val">${esc(dr)}</span></div>` : ""}
+      <div class="divider"></div>
+      <div class="card-row"><span class="card-key">Оплачено</span><span class="card-val highlight">${esc(opl)}</span></div>
+    </div>
+  </div>`;
+}
+
+// ========== SEARCH ==========
+function doSearch() {
+  const name = norm(document.getElementById("s_name").value);
+  const policy = norm(document.getElementById("s_policy").value);
+  const phone = norm(document.getElementById("s_phone").value);
+  const vin = norm(document.getElementById("s_vin").value);
+  const reg = norm(document.getElementById("s_reg").value);
+  const car = norm(document.getElementById("s_car").value);
+  const addr = norm(document.getElementById("s_addr").value);
+  // Date inputs return YYYY-MM-DD, convert to DD.MM.YYYY for DB matching
+  function isoToDmy(iso) {
+    if (!iso) return '';
+    const p = iso.split('-');
+    return p.length === 3 ? p[2]+'.'+p[1]+'.'+p[0] : '';
+  }
+  const dstart = isoToDmy(document.getElementById("s_date_start").value);
+  const dend = isoToDmy(document.getElementById("s_date_end").value);
+  const hasQuery = [name,policy,phone,vin,reg,car,addr,dstart,dend].some(v=>v.length>0);
+  if (!hasQuery) {
+    document.getElementById("cards-container").innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔍</div><div class="empty-title">Введите параметры поиска</div><div class="empty-sub">Система готова к работе · Всего записей: ${DB.filter(r=>r['№ в группе']!=='Итого').length}</div></div>`;
+    document.getElementById("found-count").textContent = "—";
+    document.getElementById("result-count").textContent = "";
+    document.getElementById("status-search").textContent = "Готов к поиску";
+    return;
+  }
+  const results = DB.filter(r => {
+    if (name && !norm(r["Страхователь"]).includes(name)) return false;
+    if (policy && !norm(r["Серия и № полиса"]).includes(policy)) return false;
+    if (phone && !norm(r["Контактный телефон"]).replace(/[^\d]/g,"").includes(phone.replace(/[^\d]/g,""))) return false;
+    if (vin && !norm(r["VIN а/м"]).includes(vin)) return false;
+    if (reg && !norm(r["Регистрационный знак"]).includes(reg)) return false;
+    if (car) { const cs = norm(r["Марка а/м"])+" "+norm(r["Модель а/м"]); if (!cs.includes(car)) return false; }
+    if (addr && !norm(r["Адрес собственника"]).includes(addr)) return false;
+    if (dstart && !norm(r["Начало действия"]).includes(dstart)) return false;
+    if (dend && !norm(r["Окончание действия"]).includes(dend)) return false;
+    return true;
+  });
+  document.getElementById("found-count").textContent = results.length;
+  document.getElementById("result-count").textContent = `Найдено: ${results.length} из ${DB.filter(r=>r['№ в группе']!=='Итого').length}`;
+  document.getElementById("status-search").textContent = `Найдено ${results.length} записей`;
+  if (results.length === 0) {
+    document.getElementById("cards-container").innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔎</div><div class="empty-title">Записей не найдено</div><div class="empty-sub">Измените параметры поиска</div></div>`;
+  } else {
+    document.getElementById("cards-container").innerHTML = results.map(formatCard).join("");
+  }
+}
+
+function resetSearch() {
+  ["s_name","s_policy","s_phone","s_vin","s_reg","s_car","s_addr","s_date_start","s_date_end"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  doSearch();
+}
+
+// ========== EXPIRY LOGIC ==========
+function parseDate(str) {
+  if (!str || str.length < 8) return null;
+  const p = str.split('.');
+  if (p.length !== 3) return null;
+  return new Date(parseInt(p[2],10), parseInt(p[1],10)-1, parseInt(p[0],10));
+}
+
+function formatDateInput(d) {
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const yyyy = d.getFullYear();
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function formatDateDisplay(d) {
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const yyyy = d.getFullYear();
+  return `${dd}.${mm}.${yyyy}`;
+}
+
+function dateFromInput(val) {
+  // val is YYYY-MM-DD
+  if (!val) return null;
+  const p = val.split('-');
+  if (p.length !== 3) return null;
+  return new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10));
+}
+
+function setExpiryToday() {
+  const today = new Date();
+  document.getElementById('exp_from').value = formatDateInput(today);
+  document.getElementById('exp_to').value = formatDateInput(today);
+  renderExpiryCards();
+}
+
+function resetExpiryFilter() {
+  const today = new Date();
+  document.getElementById('exp_from').value = formatDateInput(today);
+  document.getElementById('exp_to').value = formatDateInput(today);
+  renderExpiryCards();
+}
+
+function getExpiryStatus(endStr, fromDate, toDate) {
+  const end = parseDate(endStr);
+  if (!end) return null;
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  end.setHours(0,0,0,0);
+  if (end >= fromDate && end <= toDate) {
+    const diff = Math.round((end - now) / 86400000);
+    if (diff === 0) return { label: '🔴 ИСТЕКАЕТ СЕГОДНЯ', isToday: true, daysLeft: 0 };
+    if (diff < 0) return { label: `ИСТЁК ${Math.abs(diff)} ДН. НАЗАД`, isToday: false, daysLeft: diff };
+    return { label: `ЧЕРЕЗ ${diff} ДН.`, isToday: false, daysLeft: diff };
+  }
+  return null;
+}
+
+function renderExpiryCards() {
+  const fromVal = document.getElementById('exp_from').value;
+  const toVal = document.getElementById('exp_to').value;
+  const fromDate = dateFromInput(fromVal);
+  const toDate = dateFromInput(toVal);
+
+  if (!fromDate || !toDate) {
+    document.getElementById('expiry-container').innerHTML = `<div class="expiry-empty">⚠ Укажите корректный диапазон дат</div>`;
+    document.getElementById('expiry-result-count').textContent = '';
+    document.getElementById('expiry-badge').textContent = '0';
+    return;
+  }
+
+  toDate.setHours(23,59,59,999);
+  fromDate.setHours(0,0,0,0);
+
+  const items = [];
+  DB.forEach(r => {
+    const status = getExpiryStatus(r['Окончание действия'], fromDate, toDate);
+    if (status) items.push({ r, status });
+  });
+  items.sort((a,b) => a.status.daysLeft - b.status.daysLeft);
+
+  document.getElementById('expiry-badge').textContent = items.length;
+  document.getElementById('expiry-result-count').textContent = `Найдено: ${items.length}`;
+
+  const todayStr = formatDateInput(new Date());
+  if (fromVal === todayStr && toVal === todayStr) {
+    document.getElementById('expiry-count').textContent = items.length;
+  }
+
+  if (items.length === 0) {
+    document.getElementById('expiry-container').innerHTML = `<div class="expiry-empty">✓ На выбранный период истекающих полисов нет</div>`;
+    return;
+  }
+
+  const html = items.map(({r, status}) => {
+    const phone = r['Контактный телефон'] || '';
+    const name = r['Страхователь'] || '—';
+    const car = [r['Марка а/м'], r['Модель а/м']].filter(Boolean).join(' ') || '—';
+    const endDate = r['Окончание действия'] || '—';
+
+    const btns = phone ? `
+      <a href="${esc(phoneToCall(phone))}" class="expiry-btn call">📞 Позвонить</a>
+      <a href="${esc(phoneToTg(phone))}" target="_blank" class="expiry-btn tg">✈ Telegram</a>
+    ` : '<span style="color:var(--text-dim);font-size:11px">Телефон не указан</span>';
+
+    return `<div class="expiry-card">
+      <div class="expiry-card-accent"></div>
+      <div class="expiry-card-header">
+        <div class="expiry-name">${esc(name)}</div>
+        <div class="expiry-tag ${status.isToday ? 'today-exp' : 'soon-exp'}">${esc(status.label)}</div>
+      </div>
+      <div class="expiry-card-body">
+        <div class="expiry-info">
+          <div class="expiry-info-item">
+            <div class="expiry-info-label">Окончание полиса</div>
+            <div class="expiry-info-val red">${esc(endDate)}</div>
+          </div>
+          <div class="expiry-info-item">
+            <div class="expiry-info-label">Телефон</div>
+            <div class="expiry-info-val">${esc(phone||'—')}</div>
+          </div>
+          <div class="expiry-info-item">
+            <div class="expiry-info-label">Автомобиль</div>
+            <div class="expiry-info-val">${esc(car)}</div>
+          </div>
+          <div class="expiry-info-item">
+            <div class="expiry-info-label">Полис</div>
+            <div class="expiry-info-val">${esc(r['Серия и № полиса']||'—')}</div>
+          </div>
+          <div class="expiry-info-item">
+            <div class="expiry-info-label">Рег. знак</div>
+            <div class="expiry-info-val">${esc(r['Регистрационный знак']||'—')}</div>
+          </div>
+          <div class="expiry-info-item">
+            <div class="expiry-info-label">Оплачено</div>
+            <div class="expiry-info-val">${esc(r['Оплачено']?r['Оплачено']+' ₽':'—')}</div>
+          </div>
+        </div>
+        <div class="expiry-actions">${btns}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('expiry-container').innerHTML = html;
+}
+
+// ========== CLOCK ==========
+function updateClock() {
+  const now = new Date();
+  document.getElementById("clock").textContent = now.toTimeString().slice(0,8);
+  document.getElementById("date-disp").textContent = now.toLocaleDateString("ru-RU",{weekday:"long",day:"2-digit",month:"long",year:"numeric"}).toUpperCase();
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// INIT
+renderBdayCards();
+// Set today + 2 days range for expiry filter by default
+(function(){
+  const today = new Date();
+  const in2days = new Date(today);
+  in2days.setDate(in2days.getDate() + 2);
+  document.getElementById('exp_from').value = formatDateInput(today);
+  document.getElementById('exp_to').value = formatDateInput(in2days);
+  renderExpiryCards();
+})();
+</script>
+</body>
+</html>
